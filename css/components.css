@@ -1,0 +1,1031 @@
+/* ==========================================================================
+   Reusable UI Components — Top Glass Bar, Pills, Buttons, Theme Toggle
+   ========================================================================== */
+
+/* Top Fixed Header (Genie Adaptive Transparency + Saadullah Floating Pill Nav) */
+.site-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1000;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  padding-inline: var(--pad-x);
+  pointer-events: none;
+  transition: transform 0.4s var(--ease-smooth);
+}
+
+.site-header__inner {
+  width: min(var(--container-max), 100%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-mark {
+  pointer-events: auto;
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  transition: opacity 0.25s ease;
+}
+
+.brand-mark:hover {
+  opacity: 0.8;
+}
+
+.brand-mark__dot {
+  color: var(--accent);
+}
+
+/* Floating Glass Pill Nav */
+.pill-nav {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+}
+
+.pill-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 15px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition:
+    color 0.25s var(--ease-smooth),
+    background-color 0.25s var(--ease-smooth);
+}
+
+.pill-nav__link:hover {
+  color: var(--text-primary);
+}
+
+.pill-nav__link[aria-current="true"],
+.pill-nav__link.is-active {
+  background: var(--text-primary);
+  color: var(--bg);
+}
+
+/* Right Action Cluster */
+.header-actions {
+  pointer-events: auto;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Two-State Theme Toggle (Icons branched cleanly via color-scheme meta + media query) */
+.theme-toggle {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s var(--ease-optical);
+}
+
+.theme-toggle:hover {
+  border-color: var(--border-strong);
+  transform: scale(1.05);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.theme-toggle__icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Show moon icon when currently rendered light (action: switch to dark),
+   show sun icon when currently rendered dark (action: switch to light). */
+.theme-toggle__to-light {
+  display: none;
+}
+
+.theme-toggle__to-dark {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__to-light {
+    display: inline-flex;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__to-dark {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__to-light {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__to-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle__to-light {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle__to-dark {
+  display: inline-flex;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--ease-optical),
+    background-color 0.25s var(--ease-smooth),
+    border-color 0.25s var(--ease-smooth),
+    color 0.25s var(--ease-smooth),
+    box-shadow 0.25s var(--ease-smooth);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn--primary {
+  background: var(--text-primary);
+  color: var(--bg);
+}
+
+.btn--primary:hover {
+  opacity: 0.92;
+}
+
+.btn--glass {
+  background: var(--glass);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+.btn--glass:hover {
+  background: var(--glass-strong);
+  border-color: var(--accent);
+}
+
+.btn--sm {
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.btn__icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Status Pill */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+.status-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--status) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-pill__dot {
+    animation: status-pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes status-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--status) 24%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--status) 8%, transparent);
+    }
+  }
+}
+
+/* Mobile Responsive Header */
+@media (max-width: 860px) {
+  .site-header__inner {
+    grid-template-columns: auto 1fr;
+  }
+
+  .pill-nav {
+    position: fixed;
+    inset-block-end: 16px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pill-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill-nav__link {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+
+  .btn--cv-label {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .pill-nav {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .pill-nav__link {
+    padding: 7px 9.5px;
+    font-size: 11.5px;
+  }
+}
+
+/* ==========================================================================
+   Tech Metadata Tags, Filter Pills & Segmented View Toggle
+   ========================================================================== */
+
+.tech-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s var(--ease-smooth),
+    color 0.25s var(--ease-smooth),
+    border-color 0.25s var(--ease-smooth),
+    transform 0.2s var(--ease-optical);
+}
+
+.filter-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.filter-chip.is-active {
+  background: var(--text-primary);
+  color: var(--bg);
+  border-color: transparent;
+}
+
+.segmented-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.segmented-toggle__btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.segmented-toggle__btn:hover {
+  color: var(--text-primary);
+}
+
+.segmented-toggle__btn.is-active {
+  background: var(--text-primary);
+  color: var(--bg);
+}
+
+/* ==========================================================================
+   Radial Water-Ripple Ring Transition Overlay
+   ========================================================================== */
+
+.ripple-ring {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ripple-ring::after {
+  content: "";
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ripple-ring.is-pulsing::after {
+    animation: modal-water-ring 0.65s var(--ease-optical) forwards;
+  }
+
+  @keyframes modal-water-ring {
+    0% {
+      transform: translate(-50%, -50%) scale(0.6);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(68);
+      opacity: 0;
+    }
+  }
+}
+
+/* ==========================================================================
+   Native <dialog> Project Detail Modal (Modern Web Guidance Top-Layer Spec)
+   ========================================================================== */
+
+.project-modal {
+  width: min(1100px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88svh, 820px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  /* Base closed/exit state */
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.34s;
+  transition-timing-function: var(--ease-optical);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+.project-modal:modal {
+  overscroll-behavior: contain;
+}
+
+.project-modal::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(8, 10, 14, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.34s;
+  transition-timing-function: var(--ease-smooth);
+  transition-behavior: allow-discrete;
+}
+
+:is(.project-modal[open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(18px) scale(0.96);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(8, 10, 14, 0.72);
+    backdrop-filter: blur(12px);
+
+    @starting-style {
+      background-color: rgba(8, 10, 14, 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal,
+  .project-modal::backdrop {
+    transition-duration: 0.12s;
+  }
+}
+
+.pm-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: clamp(24px, 3vw, 40px);
+  padding: clamp(22px, 3vw, 38px);
+}
+
+.pm-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 4;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--glass-strong);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease-optical), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pm-close:hover {
+  border-color: var(--accent);
+  transform: rotate(90deg);
+}
+
+.pm-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pm-visual {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 16 / 10;
+  background: #0e1117;
+}
+
+.pm-visual .proj-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pm-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pm-metric {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pm-metric__label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.pm-metric__val {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pm-block {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.pm-block__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.pm-block p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.pm-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 6px;
+}
+
+.pm-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-right: 48px;
+}
+
+.pm-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.pm-category {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.pm-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.4vw, 58px);
+  font-weight: 400;
+  line-height: 0.94;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  color: var(--text-primary);
+}
+
+.pm-summary {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.pm-highlights {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.pm-highlights li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--text-primary);
+}
+
+.pm-highlights li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pm-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pm-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pm-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pm-nav__btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.pm-nav__btn:hover {
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
+.pm-nav__counter {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  min-width: 54px;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .pm-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .pm-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   OPENING PRELOADER — iOS Liquid Glass Droplet × Stepped 5-Column Curtain
+   -------------------------------------------------------------------------- */
+
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden;
+}
+
+html.skip-preloader .site-loader {
+  display: none !important;
+}
+
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.site-loader.is-revealing {
+  pointer-events: none;
+}
+
+/* 5-Column Stepped Curtain Backdrop */
+.site-loader__cols {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  z-index: 0;
+}
+
+.site-loader__col {
+  position: relative;
+  height: 100%;
+  background: var(--bg);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.62s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.site-loader__col + .site-loader__col {
+  border-inline-start: 1px solid var(--border);
+  margin-inline-start: -1px;
+}
+
+.site-loader.is-revealing .site-loader__col {
+  transform: translate3d(0, -104%, 0);
+}
+
+.site-loader.is-revealing .site-loader__col:nth-child(1) { transition-delay: 0ms; }
+.site-loader.is-revealing .site-loader__col:nth-child(2) { transition-delay: 55ms; }
+.site-loader.is-revealing .site-loader__col:nth-child(3) { transition-delay: 110ms; }
+.site-loader.is-revealing .site-loader__col:nth-child(4) { transition-delay: 165ms; }
+.site-loader.is-revealing .site-loader__col:nth-child(5) { transition-delay: 220ms; }
+
+/* Luminous Ambient Light Field behind the Liquid Glass (gives the lens real light to refract!) */
+.site-loader__ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: opacity 0.35s var(--ease-smooth);
+}
+
+.site-loader.is-revealing .site-loader__ambient {
+  opacity: 0;
+}
+
+.site-loader__caustic {
+  position: absolute;
+  width: clamp(320px, 44vw, 620px);
+  height: clamp(320px, 44vw, 620px);
+  border-radius: 50%;
+  filter: blur(68px);
+  opacity: light-dark(0.32, 0.42);
+  will-change: transform;
+}
+
+.site-loader__caustic--a {
+  background: radial-gradient(circle, light-dark(#38bdf8, #7cc4ff) 0%, transparent 66%);
+  transform: translate(-18%, -14%);
+  animation: loaderCausticA 6.5s ease-in-out infinite alternate;
+}
+
+.site-loader__caustic--b {
+  background: radial-gradient(circle, light-dark(#1b5fd6, #4f46e5) 0%, transparent 68%);
+  transform: translate(20%, 16%);
+  animation: loaderCausticB 7.2s ease-in-out infinite alternate;
+}
+
+@keyframes loaderCausticA {
+  0% { transform: translate(-20%, -16%) scale(0.95); }
+  100% { transform: translate(12%, 10%) scale(1.12); }
+}
+
+@keyframes loaderCausticB {
+  0% { transform: translate(22%, 18%) scale(1.06); }
+  100% { transform: translate(-12%, -10%) scale(0.92); }
+}
+
+/* Subtle giant ghost wordmark behind the Liquid Glass lens so refraction feels tangible */
+.site-loader__ghost {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: clamp(92px, 19vw, 280px);
+  line-height: 0.85;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: light-dark(rgba(17, 18, 22, 0.045), rgba(244, 246, 250, 0.045));
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Center iOS Liquid Glass Stage */
+.site-loader__center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+}
+
+.site-loader__orb-wrap {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: grid;
+  place-items: center;
+}
+
+.site-loader__glass-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 280px;
+  height: 280px;
+  display: block;
+  pointer-events: none;
+}
+
+/* Frosted optical glass backdrop core under the canvas specular layer (true iOS backdrop refraction) */
+.site-loader__glass-core {
+  position: relative;
+  z-index: 1;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  backdrop-filter: blur(18px) saturate(1.85) contrast(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.85) contrast(1.08);
+  pointer-events: none;
+  transition: transform 0.36s var(--ease-optical), opacity 0.28s var(--ease-smooth);
+}
+
+.site-loader.is-bursting .site-loader__glass-core {
+  transform: scale(1.42);
+  opacity: 0;
+}
+
+.site-loader__counter {
+  position: absolute;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-shadow: light-dark(0 1px 8px rgba(255, 255, 255, 0.8), 0 2px 14px rgba(0, 0, 0, 0.65));
+  transition: opacity 0.22s var(--ease-smooth), transform 0.3s var(--ease-optical);
+}
+
+.site-loader.is-bursting .site-loader__counter {
+  opacity: 0;
+  transform: scale(1.18);
+}
+
+/* Concentric Prismatic Liquid Glass Ripple Burst Rings at 100% */
+.site-loader__ripple {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 1.8px solid color-mix(in srgb, var(--accent) 85%, white);
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--accent) 42%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent);
+  transform: translate(-50%, -50%) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-loader.is-bursting .site-loader__ripple--1 {
+  animation: loaderRippleBurst 0.58s var(--ease-optical) forwards;
+}
+
+.site-loader.is-bursting .site-loader__ripple--2 {
+  animation: loaderRippleBurst 0.72s var(--ease-optical) 0.09s forwards;
+}
+
+@keyframes loaderRippleBurst {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.6);
+  }
+}
+
+/* Signature Wordmark & Live Asset Telemetry */
+.site-loader__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: opacity 0.24s var(--ease-smooth), transform 0.3s var(--ease-optical);
+}
+
+.site-loader.is-bursting .site-loader__meta {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.site-loader__brand {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 30px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.site-loader__dot {
+  color: var(--accent);
+}
+
+.site-loader__status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-loader {
+    display: none !important;
+  }
+}

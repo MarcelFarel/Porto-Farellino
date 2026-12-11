@@ -1,3 +1,16 @@
-# Ignore raw project zip archives
-*.zip
+# Raw uploads & source archives (kept locally, excluded from repo)
+/*.zip
+/Gemini_Generated_Image_*.jpeg
+/Polished University Portrait with Crossed Arms.png
+/CV_Farellino Audric.pdf
 
+# Unused intermediate prototype assets
+/assets/orbit-frames/
+/assets/portrait-frames/
+/assets/portrait.png
+/assets/projects/crypito-home.jpg
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/

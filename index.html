@@ -1,1524 +1,637 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Farellino Audric | Data Engineering, Database &amp; Backend Portfolio</title>
-  <meta name="description" content="Farellino Audric, fifth-semester Computer Science undergraduate at BINUS University specializing in Database Technology. Interactive ETL, OLAP warehouse, machine learning, and web systems portfolio.">
-  <meta name="theme-color" content="#07090E">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('color-scheme') ?? 'light dark';
+      document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      if (savedScheme === 'dark' || savedScheme === 'light') {
+        document.documentElement.style.colorScheme = savedScheme;
+      }
+      var forceIntro = window.location.search.indexOf('intro=1') !== -1;
+      var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rm || (sessionStorage.getItem('fa_intro_seen') === '1' && !forceIntro)) {
+        document.documentElement.classList.add('skip-preloader');
+      } else {
+        document.documentElement.classList.add('is-preloading');
+      }
+    } catch {}
+  </script>
 
+  <title>Farellino Audric — Software &amp; Data Engineer</title>
+  <meta
+    name="description"
+    content="Portfolio of Farellino Audric — Computer Science Undergraduate (Database Technology) at BINUS University specializing in offline-first applications, database architecture, full-stack software engineering, and data engineering."
+  >
+
+  <!-- Typography: Anton (Display) + Space Grotesk (Body/UI) + JetBrains Mono (Tech Metadata) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
 
-  <link rel="stylesheet" href="assets/css/site.css">
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=intro2">
+  <link rel="stylesheet" href="css/sections.css?v=phys2">
 </head>
 <body>
-  <!-- Scroll Progress Indicator -->
-  <div id="scroll-progress" class="scroll-progress-bar" aria-hidden="true"></div>
+  <!-- OPENING PRELOADER — Optical Droplet Morph × Stepped 5-Column Curtain Sweep -->
+  <div
+    id="siteLoader"
+    class="site-loader"
+    role="progressbar"
+    aria-label="Loading Farellino Audric portfolio"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+  >
+    <div class="site-loader__cols" aria-hidden="true">
+      <div class="site-loader__col"></div>
+      <div class="site-loader__col"></div>
+      <div class="site-loader__col"></div>
+      <div class="site-loader__col"></div>
+      <div class="site-loader__col"></div>
+    </div>
 
-  <a href="#main" class="sr-only skip-link">Skip to content</a>
+    <div class="site-loader__ambient" aria-hidden="true">
+      <div class="site-loader__caustic site-loader__caustic--a"></div>
+      <div class="site-loader__caustic site-loader__caustic--b"></div>
+      <span class="site-loader__ghost">FARELLINO</span>
+    </div>
 
-  <!-- ==================== STICKY HEADER ==================== -->
-  <header class="site-header">
-    <nav class="shell nav-bar" aria-label="Primary">
-      <a href="#top" class="brand">
-        <span class="brand-mark" aria-hidden="true">FA</span>
-        <span class="brand-name">Farellino Audric</span>
-        <span class="brand-tag">CS // BINUS '27</span>
-      </a>
-
-      <div class="nav-links">
-        <a href="#showcase" class="nav-link">Showcase</a>
-        <a href="#stack" class="nav-link">Bento Stack</a>
-        <a href="#projects" class="nav-link">Projects</a>
-        <a href="#experience" class="nav-link">Journey</a>
-        <a href="#contact" class="nav-link">Contact</a>
-        <button type="button" id="cmd-trigger" class="cmd-trigger" aria-label="Open quick command palette">
-          <span>Quick Jump</span>
-          <span class="art" style="font-size:10.5px;padding:0.05em 0.35em">Ctrl K</span>
-        </button>
-        <a href="Farellino%20Audric_CV.pdf" download="Farellino Audric_CV.pdf" class="btn btn-amber btn-sm">Download CV</a>
+    <div class="site-loader__center">
+      <div class="site-loader__orb-wrap">
+        <span class="site-loader__ripple site-loader__ripple--1" aria-hidden="true"></span>
+        <span class="site-loader__ripple site-loader__ripple--2" aria-hidden="true"></span>
+        <div class="site-loader__glass-core" aria-hidden="true"></div>
+        <canvas id="loaderGlassCanvas" class="site-loader__glass-canvas" aria-hidden="true"></canvas>
+        <span id="loaderCounter" class="site-loader__counter">00%</span>
       </div>
 
-      <button id="menu-btn" type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu">
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3.5h12M1 7h12M1 10.5h12" stroke="currentColor" stroke-width="1.5"/></svg>
-        Menu
-      </button>
-    </nav>
+      <div class="site-loader__meta">
+        <span class="site-loader__brand">FARELLINO AUDRIC<span class="site-loader__dot">.</span></span>
+        <span id="loaderStatus" class="site-loader__status">CALIBRATING OPTICS · 00/21</span>
+      </div>
+    </div>
+  </div>
 
-    <div id="mobile-menu" class="mobile-nav" hidden>
-      <a href="#showcase">Showcase Reel</a>
-      <a href="#stack">Bento Tech Stack</a>
-      <a href="#projects">Interactive Projects</a>
-      <a href="#experience">Leadership &amp; Journey</a>
-      <a href="#contact">Contact</a>
-      <div style="padding-top:0.75rem">
-        <a href="Farellino%20Audric_CV.pdf" download="Farellino Audric_CV.pdf" class="btn btn-amber" style="width:100%;text-align:center;border-bottom:0">Download CV (PDF)</a>
+  <a class="skip-link" href="#overview">Skip to main content</a>
+
+  <!-- FIXED GLASS TOP BAR -->
+  <header class="site-header" aria-label="Primary navigation">
+    <div class="site-header__inner">
+      <a class="brand-mark" href="#heroStage" aria-label="Farellino Audric — Back to top">
+        FARELLINO<span class="brand-mark__dot">.</span>
+      </a>
+
+      <nav class="pill-nav" aria-label="Page sections">
+        <a class="pill-nav__link is-active" href="#overview" aria-current="true">Overview</a>
+        <a class="pill-nav__link" href="#projects">Projects</a>
+        <a class="pill-nav__link" href="#experience">Experience</a>
+        <a class="pill-nav__link" href="#skills">Skills</a>
+        <a class="pill-nav__link" href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="themeToggle"
+          class="theme-toggle"
+          type="button"
+          title="Toggle color theme"
+        >
+          <span class="theme-toggle__to-light">
+            <svg class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span class="sr-only">Switch to light theme</span>
+          </span>
+          <span class="theme-toggle__to-dark">
+            <svg class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span class="sr-only">Switch to dark theme</span>
+          </span>
+        </button>
+
+        <a
+          class="btn btn--primary btn--sm"
+          href="assets/CV_Farellino_Audric.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="btn--cv-label">CV</span>
+          <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10"></path>
+          </svg>
+        </a>
       </div>
     </div>
   </header>
 
-  <!-- ==================== FLOATING SECTION NAVIGATION DOCK ==================== -->
-  <nav class="floating-dock" aria-label="Section quick jump">
-    <a href="#top" class="dock-pill is-active" data-dock-link="top">Profile</a>
-    <a href="#showcase" class="dock-pill" data-dock-link="showcase">Showcase</a>
-    <a href="#stack" class="dock-pill" data-dock-link="stack">Bento Stack</a>
-    <a href="#projects" class="dock-pill" data-dock-link="projects">Projects</a>
-    <a href="#experience" class="dock-pill" data-dock-link="experience">Journey</a>
-    <a href="#contact" class="dock-pill" data-dock-link="contact">Contact</a>
-  </nav>
-
-  <!-- ==================== HERO SECTION: GIANT NAME + 3D PORTRAIT CARD ==================== -->
-  <section id="top" class="hero-section">
-    <div class="shell hero-v4-grid">
-      <!-- Left Column: Giant Name Identity, Dynamic Role & Bio -->
-      <div class="hero-main" data-reveal="left">
-        <div class="hero-status-line">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>Available for 1-Year Internship (Semesters 6 &amp; 7)</span>
-        </div>
-
-        <p class="hero-eyebrow">
-          <span>BINUS UNIVERSITY // COMPUTER SCIENCE</span>
-          <span>•</span>
-          <span>JAKARTA, ID</span>
-        </p>
-
-        <h1 class="hero-name-display">
-          FARELLINO AUDRIC
-        </h1>
-
-        <div class="hero-role-bar">
-          <span>Specializing in</span>
-          <span id="role-rotator" class="role-dynamic">Database Technology &amp; OLAP</span>
-        </div>
-
-        <p class="hero-bio" style="max-width:60ch">
-          Building structured data pipelines, analytical warehouses, and reliable software systems. I am a fifth-semester Computer Science undergraduate at BINUS University focusing on relational schema design, automated Pentaho ETL workflows, and turning raw datasets into interactive operational tools.
-        </p>
-
-        <!-- Key Engineering Metrics -->
-        <div class="hero-kpis" aria-label="Portfolio engineering highlights">
-          <div class="hero-kpi-box">
-            <p class="hero-kpi-num tnum" style="color:var(--amber)">$322.9K</p>
-            <p class="hero-kpi-lbl">1,000 OLAP Invoices Audited</p>
-          </div>
-          <div class="hero-kpi-box">
-            <p class="hero-kpi-num tnum" style="color:var(--cyan)">4,698</p>
-            <p class="hero-kpi-lbl">Flood Records Modeled (ML)</p>
-          </div>
-          <div class="hero-kpi-box">
-            <p class="hero-kpi-num tnum" style="color:var(--ok)">3 Live</p>
-            <p class="hero-kpi-lbl">Interactive Workbenches</p>
-          </div>
-        </div>
-
-        <div class="hero-actions">
-          <a href="Farellino%20Audric_CV.pdf" download="Farellino Audric_CV.pdf" class="btn btn-amber">
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8M3.5 5.5 7 9l3.5-3.5M1.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            Download CV (PDF)
-          </a>
-          <a href="#projects" class="btn btn-ghost">Explore Live Workbenches</a>
-          <a href="#showcase" class="btn btn-ghost">Watch Project Slider</a>
-        </div>
-
-        <div class="hero-links">
-          <a href="https://github.com/MarcelFarel" target="_blank" rel="noopener noreferrer" class="text-link mono" style="font-size:12.5px">github.com/MarcelFarel</a>
-          <a href="https://www.linkedin.com/in/farellino-audric-b39799325" target="_blank" rel="noopener noreferrer" class="text-link mono" style="font-size:12.5px">linkedin.com/in/farellino-audric</a>
-          <span class="mono" style="font-size:12px;color:var(--muted)">GPA 3.10 / 4.00 • INC Competitive Programming</span>
-        </div>
-      </div>
-
-      <!-- Right Column: Interactive 3D-Tilt Profile Portrait Card -->
-      <div class="portrait-stage" data-reveal="right" style="--reveal-delay:120ms">
-        <div class="float-chip float-chip-1">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>Database &amp; ETL Track</span>
-        </div>
-
-        <div class="float-chip float-chip-2">
-          <span style="color:var(--cyan)">★</span>
-          <span>INC Contest Participant</span>
-        </div>
-
-        <div id="portrait-card" class="portrait-card">
-          <div class="portrait-img-wrap">
-            <img id="profile-photo-img" src="Polished%20University%20Portrait%20with%20Crossed%20Arms.png" alt="Farellino Audric • BINUS University Computer Science">
-            <div class="portrait-overlay">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-                <div>
-                  <p style="font-size:1.15rem;font-weight:700;color:var(--ink);line-height:1.2">Farellino Audric</p>
-                  <p class="mono" style="font-size:11.5px;color:var(--amber);margin-top:0.15rem">Data Engineering • Database • Backend</p>
-                </div>
-                <span class="badge badge-ok">BINUS '27</span>
-              </div>
-              <div style="margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid rgba(255,255,255,0.12);display:flex;flex-wrap:wrap;gap:0.35rem">
-                <span class="art" style="font-size:11px">MySQL OLAP</span>
-                <span class="art" style="font-size:11px">Pentaho Kettle</span>
-                <span class="art" style="font-size:11px">Python ML</span>
-                <span class="art" style="font-size:11px">Power BI</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== INFINITE AUTO-SCROLLING TECH MARQUEE ==================== -->
-  <div class="marquee-band" aria-label="Core technical stack ticker">
-    <div class="marquee-track">
-      <!-- Set 1 -->
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>MySQL OLAP &amp; OLTP</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>Pentaho Data Integration (.ktr / .kjb)</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>Star Schema Fact &amp; Dimension Modeling</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>Microsoft Power BI</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>Python (Scikit-Learn, Pandas, NumPy)</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>Streamlit &amp; Plotly GeoJSON</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>PostgreSQL &amp; Stored Procedures</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>B-Tree Indexing &amp; WAL Internals</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>Kali Linux &amp; Hashcat Auditing</span>
-      <span class="marquee-pill"><span class="marquee-pill-dot"></span>Semantic HTML5, CSS3 &amp; Vanilla JS</span>
-      <!-- Set 2 -->
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>MySQL OLAP &amp; OLTP</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>Pentaho Data Integration (.ktr / .kjb)</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>Star Schema Fact &amp; Dimension Modeling</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>Microsoft Power BI</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>Python (Scikit-Learn, Pandas, NumPy)</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>Streamlit &amp; Plotly GeoJSON</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>PostgreSQL &amp; Stored Procedures</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>B-Tree Indexing &amp; WAL Internals</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>Kali Linux &amp; Hashcat Auditing</span>
-      <span class="marquee-pill" aria-hidden="true"><span class="marquee-pill-dot"></span>Semantic HTML5, CSS3 &amp; Vanilla JS</span>
-    </div>
-  </div>
-
-  <main id="main" class="shell">
-
-    <!-- ==================== AUTO-PLAYING SHOWCASE REEL SECTION ==================== -->
-    <section id="showcase" class="section-block" aria-labelledby="showcase-title">
-      <div class="section-intro" data-reveal="up">
-        <div>
-          <span class="badge badge-amber" style="margin-bottom:0.5rem">Auto-Advancing Project Reel</span>
-          <h2 id="showcase-title" class="section-title">Featured engineering spotlight</h2>
-        </div>
-        <p class="section-sub">Watch the automatic 3-project reel below or click any slide to inspect the data flow, visual dashboards, and live prototypes.</p>
-      </div>
-
-      <div id="hero-carousel" class="hero-carousel" data-reveal="scale" aria-label="Auto-playing project showcase slider">
-        <div class="carousel-topbar">
-          <div style="display:flex;align-items:center;gap:0.55rem">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="mono" style="font-size:11.5px;color:var(--ink);font-weight:600">INTERACTIVE_REEL // AUTO_SLIDER</span>
-          </div>
-          <div class="carousel-nav-btns">
-            <button type="button" id="hero-carousel-toggle" class="preset-chip" style="padding:0.2rem 0.55rem;font-size:11px" aria-label="Pause or resume slider">Auto: ON</button>
-            <button type="button" id="hero-carousel-prev" class="icon-btn" aria-label="Previous slide">
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            </button>
-            <button type="button" id="hero-carousel-next" class="icon-btn" aria-label="Next slide">
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- 3 Slide Selector Tabs with Animated Progress Bars -->
-        <div class="carousel-tabs" role="tablist" aria-label="Showcase slides">
-          <button type="button" class="carousel-tab" data-hero-tab="0" aria-selected="true">
-            <span class="carousel-tab-title">01. Grocery Basket OLAP</span>
-            <span class="carousel-tab-sub">Pentaho Kettle • MySQL • Power BI</span>
-            <span class="carousel-progress-track"><span class="carousel-progress-bar" data-hero-progress="0"></span></span>
-          </button>
-          <button type="button" class="carousel-tab" data-hero-tab="1" aria-selected="false">
-            <span class="carousel-tab-title">02. JakartaFloodPredict AI</span>
-            <span class="carousel-tab-sub">Scikit-Learn • Streamlit • GeoJSON</span>
-            <span class="carousel-progress-track"><span class="carousel-progress-bar" data-hero-progress="1"></span></span>
-          </button>
-          <button type="button" class="carousel-tab" data-hero-tab="2" aria-selected="false">
-            <span class="carousel-tab-title">03. cryPito Market UI</span>
-            <span class="carousel-tab-sub">5-Page Web App • JS Validator</span>
-            <span class="carousel-progress-track"><span class="carousel-progress-bar" data-hero-progress="2"></span></span>
-          </button>
-        </div>
-
-        <!-- Slide Viewport -->
-        <div class="carousel-viewport">
-          <!-- SLIDE 0: Grocery Basket Analysis Live ETL & Power BI Preview -->
-          <div class="carousel-slide" data-hero-slide="0">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.85rem">
-              <span class="badge badge-amber">End-to-End Star Schema Data Warehouse</span>
-              <span class="mono" style="font-size:12px;color:var(--ok)">1,000 invoices • $322,966.75 verified revenue</span>
-            </div>
-
-            <!-- Animated SVG Data Flow Diagram -->
-            <div style="background:#070A10;border:1px solid var(--rule);border-radius:10px;padding:0.9rem;margin-bottom:1rem">
-              <svg viewBox="0 0 520 96" style="width:100%;height:auto;display:block" role="img" aria-label="Animated ETL pipeline from CSV to Pentaho Kettle, MySQL Star Schema, and Power BI">
-                <line x1="108" y1="48" x2="148" y2="48" stroke="#F5A524" stroke-width="2.5" class="flow-line"/>
-                <line x1="252" y1="48" x2="292" y2="48" stroke="#38BDF8" stroke-width="2.5" class="flow-line"/>
-                <line x1="396" y1="48" x2="426" y2="48" stroke="#34D399" stroke-width="2.5" class="flow-line"/>
-
-                <rect x="6" y="14" width="102" height="68" rx="6" fill="#111722" stroke="#334155"/>
-                <text x="57" y="37" fill="#F3F6FA" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">OLTP Staging</text>
-                <text x="57" y="53" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">1,000 CSV rows</text>
-                <text x="57" y="69" fill="#F5A524" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">3 Branches</text>
-
-                <rect x="148" y="14" width="104" height="68" rx="6" fill="#161F2E" stroke="#F5A524"/>
-                <text x="200" y="37" fill="#F5A524" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">Pentaho ETL</text>
-                <text x="200" y="53" fill="#F3F6FA" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">Orchestration.kjb</text>
-                <text x="200" y="69" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">5 .ktr transforms</text>
-
-                <rect x="292" y="14" width="104" height="68" rx="6" fill="#111722" stroke="#38BDF8"/>
-                <text x="344" y="37" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">MySQL OLAP</text>
-                <text x="344" y="53" fill="#F3F6FA" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">SalesFact + 4 Dim</text>
-                <text x="344" y="69" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">Star Schema</text>
-
-                <rect x="426" y="14" width="88" height="68" rx="6" fill="#111722" stroke="#34D399"/>
-                <text x="470" y="37" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">Power BI</text>
-                <text x="470" y="53" fill="#F3F6FA" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">BI &amp; SQL</text>
-                <text x="470" y="69" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">6.97 Rating</text>
-              </svg>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.85rem">
-              <div style="border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#07090E">
-                <img src="assets/img/powerbi-dashboard-canvas.svg" alt="Power BI report canvas preview" data-lightbox-src="assets/img/powerbi-dashboard-canvas.svg" data-lightbox-caption="Power BI Executive Dashboard Canvas (VisualizationNew.pbix)" style="display:block;width:100%;height:160px;object-fit:cover;cursor:zoom-in">
-                <div class="mono" style="padding:0.45rem 0.7rem;font-size:11px;color:var(--muted);border-top:1px solid var(--rule)">Power BI Report Canvas (Click to zoom)</div>
-              </div>
-              <div style="border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#07090E">
-                <img src="assets/img/pentaho-orchestration-canvas.svg" alt="Pentaho Spoon ETL workflow preview" data-lightbox-src="assets/img/pentaho-orchestration-canvas.svg" data-lightbox-caption="Pentaho Data Integration (Spoon) Canvas: Orchestration.kjb & SalesFact.ktr" style="display:block;width:100%;height:160px;object-fit:cover;cursor:zoom-in">
-                <div class="mono" style="padding:0.45rem 0.7rem;font-size:11px;color:var(--muted);border-top:1px solid var(--rule)">Pentaho Spoon .kjb Canvas (Click to zoom)</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- SLIDE 1: JakartaFloodPredict AI Preview -->
-          <div class="carousel-slide" data-hero-slide="1" hidden>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.85rem">
-              <span class="badge badge-cyan">Multiple Linear Regression &amp; Spatial Risk Map</span>
-              <span class="mono" style="font-size:12px;color:var(--amber)">R² = 0.5110 • 4,698 Government Flood Records</span>
-            </div>
-
-            <div style="border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#07090E;margin-bottom:0.85rem">
-              <img src="assets/img/streamlit-flood-app.svg" alt="JakartaFloodPredict AI Streamlit interface preview" data-lightbox-src="assets/img/streamlit-flood-app.svg" data-lightbox-caption="JakartaFloodPredict AI Streamlit Application (Main.py) - Cengkareng Barat Benchmark" style="display:block;width:100%;height:215px;object-fit:cover;cursor:zoom-in">
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.65rem">
-              <div style="background:#090D14;border:1px solid var(--rule);border-radius:8px;padding:0.65rem 0.85rem">
-                <span style="font-size:11.5px;color:var(--muted);display:block">Benchmark RW 01</span>
-                <strong class="mono" style="font-size:16px;color:var(--ink)">42.8 cm</strong>
-              </div>
-              <div style="background:#090D14;border:1px solid var(--amber-border);border-radius:8px;padding:0.65rem 0.85rem">
-                <span style="font-size:11.5px;color:var(--muted);display:block">Alert Status</span>
-                <strong class="mono" style="font-size:15px;color:var(--amber)">WASPADA</strong>
-              </div>
-              <div style="background:#090D14;border:1px solid var(--rule);border-radius:8px;padding:0.65rem 0.85rem">
-                <span style="font-size:11.5px;color:var(--muted);display:block">Coverage</span>
-                <strong class="mono" style="font-size:15px;color:var(--cyan)">5 Cities / RW</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- SLIDE 2: cryPito Market UI Preview -->
-          <div class="carousel-slide" data-hero-slide="2" hidden>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.85rem">
-              <span class="badge badge-ok">Live Embedded 5-Page Web App</span>
-              <span class="mono" style="font-size:12px;color:var(--muted)">HTML5 • CSS3 • Vanilla JS</span>
-            </div>
-
-            <div style="background:#090C18;border:1px solid var(--rule);border-radius:10px;padding:1.1rem;margin-bottom:0.85rem">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
-                <span class="mono" style="font-size:13px;color:var(--ink);font-weight:600">cryPito // Top Performing Assets</span>
-                <span class="badge badge-ok" style="font-size:10.5px">Real-time DOM Filter</span>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.65rem;font-family:var(--font-mono);font-size:13px">
-                <div style="padding:0.7rem 0.85rem;background:#11162B;border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between">
-                  <span style="color:var(--ink)">₿ BTC / USD</span>
-                  <span style="color:var(--ok)">+4.82%</span>
-                </div>
-                <div style="padding:0.7rem 0.85rem;background:#11162B;border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between">
-                  <span style="color:var(--ink)">Ξ ETH / USD</span>
-                  <span style="color:var(--ok)">+3.15%</span>
-                </div>
-                <div style="padding:0.7rem 0.85rem;background:#11162B;border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between">
-                  <span style="color:var(--ink)">◎ SOL / IDR</span>
-                  <span style="color:var(--ok)">+6.40%</span>
-                </div>
-                <div style="padding:0.7rem 0.85rem;background:#11162B;border:1px solid var(--rule);border-radius:8px;display:flex;justify-content:space-between">
-                  <span style="color:var(--ink)">₳ ADA / IDR</span>
-                  <span style="color:var(--amber)">+2.19%</span>
-                </div>
-              </div>
-            </div>
-
-            <p style="font-size:14px;color:var(--muted)">
-              Includes a live interactive 5-page iframe prototype (<span class="art">home.html</span>, <span class="art">Cryptocurrency.html</span>, <span class="art">Benefits.html</span>, <span class="art">Learn_more.html</span>, <span class="art">Register.html</span>) with instant ticker search and client-side form validation.
-            </p>
-          </div>
-        </div>
-
-        <div class="carousel-footer">
-          <span id="hero-carousel-caption" class="mono" style="color:var(--muted);font-size:11.5px">Slide 1 of 3 • Hover to pause</span>
-          <a id="hero-carousel-cta" href="#project-grocery" class="btn btn-amber btn-sm">Jump to Interactive Workbench</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 1: ASYMMETRIC BENTO TECH STACK ==================== -->
-    <section id="stack" class="section-block" aria-labelledby="stack-title">
-      <div class="section-intro" data-reveal="up">
-        <div>
-          <span class="badge badge-cyan" style="margin-bottom:0.5rem">Asymmetric Bento Architecture</span>
-          <h2 id="stack-title" class="section-title">Technical ecosystem &amp; capabilities</h2>
-        </div>
-        <p class="section-sub">Move your cursor across any Bento module below. Database architecture and ETL automation are my core specialization, backed by Python machine learning and network security coursework.</p>
-      </div>
-
-      <div class="bento-grid">
-        <!-- Bento Cell 1 (2x1 Primary Spotlight): Database & OLAP -->
-        <article class="bento-cell bento-span-2" data-reveal="left">
-          <span class="bento-kicker">● PRIMARY SPECIALIZATION // DATABASE TECHNOLOGY</span>
-          <h3 class="bento-title">Relational &amp; OLAP Data Warehouse Architecture</h3>
-          <p style="margin-top:0.5rem;font-size:14.5px;color:var(--muted);max-width:62ch">
-            Designing normalized OLTP staging schemas and denormalized Star Schema data marts (<span class="art">Fact</span> &amp; <span class="art">Dimension</span> modeling) in <span class="art">MySQL</span> and <span class="art">PostgreSQL</span>, backed by procedural SQL and storage internals.
-          </p>
-          <div style="margin-top:1.1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.75rem">
-            <div style="background:rgba(7,9,14,0.65);border:1px solid var(--rule);border-radius:10px;padding:0.85rem">
-              <strong style="font-size:13px;color:var(--ink);display:block">OLAP &amp; Dimensional Modeling</strong>
-              <span style="font-size:12.5px;color:var(--muted)">Star Schema, surrogate keys, grain enforcement, high-water mark incremental loads.</span>
-            </div>
-            <div style="background:rgba(7,9,14,0.65);border:1px solid var(--rule);border-radius:10px;padding:0.85rem">
-              <strong style="font-size:13px;color:var(--ink);display:block">Procedural SQL &amp; Internals</strong>
-              <span style="font-size:12.5px;color:var(--muted)">Stored Procedures, Triggers, Cursors, B-Tree Indexing, Transaction Isolation, WAL.</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Bento Cell 2: ETL & BI -->
-        <article class="bento-cell" data-reveal="right" style="--reveal-delay:90ms">
-          <span class="bento-kicker" style="color:var(--ok)">● PIPELINE ORCHESTRATION</span>
-          <h3 class="bento-title">Pentaho Kettle &amp; BI</h3>
-          <p style="margin-top:0.5rem;font-size:14px;color:var(--muted)">
-            Automated multi-step <span class="art">.ktr</span> transformations and <span class="art">.kjb</span> job flows with <span class="art">Combination lookup/update</span> and <span class="art">Unique rows (HashSet)</span> deduplication, feeding <span class="art">Power BI</span>, <span class="art">Tableau</span>, and <span class="art">QGIS</span>.
-          </p>
-          <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.35rem">
-            <span class="art">Pentaho PDI</span>
-            <span class="art">Power BI</span>
-            <span class="art">Tableau</span>
-            <span class="art">QGIS</span>
-          </div>
-        </article>
-
-        <!-- Bento Cell 3: Python & Machine Learning -->
-        <article class="bento-cell bento-cell-cyan" data-reveal="left" style="--reveal-delay:60ms">
-          <span class="bento-kicker" style="color:var(--cyan)">● AI &amp; DATA SCIENCE</span>
-          <h3 class="bento-title">Machine Learning &amp; Spatial Apps</h3>
-          <p style="margin-top:0.5rem;font-size:14px;color:var(--muted)">
-            Predictive modeling with <span class="art">Scikit-Learn</span> (Multiple Linear Regression, TF-IDF, Collaborative Filtering), data wrangling in <span class="art">Pandas</span> &amp; <span class="art">NumPy</span>, and interactive deployment with <span class="art">Streamlit</span> &amp; <span class="art">Plotly GeoJSON</span>.
-          </p>
-        </article>
-
-        <!-- Bento Cell 4: Multi-Language Programming -->
-        <article class="bento-cell" data-reveal="up" style="--reveal-delay:120ms">
-          <span class="bento-kicker">● CORE LANGUAGES</span>
-          <h3 class="bento-title">Backend &amp; Algorithmic Foundations</h3>
-          <p style="margin-top:0.5rem;font-size:14px;color:var(--muted)">
-            Competitive programming participant in the <strong>Indonesia National Contest (INC)</strong> with hands-on proficiency across five languages:
-          </p>
-          <div style="margin-top:0.9rem;display:flex;flex-wrap:wrap;gap:0.45rem">
-            <span class="badge badge-amber">SQL</span>
-            <span class="badge badge-cyan">Python</span>
-            <span class="badge badge-ok">Java</span>
-            <span class="art">C</span>
-            <span class="art">R</span>
-            <span class="art">JavaScript</span>
-          </div>
-        </article>
-
-        <!-- Bento Cell 5: Network Security & Web -->
-        <article class="bento-cell bento-cell-cyan" data-reveal="right" style="--reveal-delay:160ms">
-          <span class="bento-kicker" style="color:var(--cyan)">● ELECTIVE TRACK</span>
-          <h3 class="bento-title">Network Security &amp; Web UI</h3>
-          <p style="margin-top:0.5rem;font-size:14px;color:var(--muted)">
-            <span class="art">Kali Linux</span>, <span class="art">Hashcat</span> password auditing, Access Control analysis, Network &amp; NFS protocol inspection, active reconnaissance (<span class="art">TryHackMe</span>), plus semantic <span class="art">HTML5/CSS3/JS</span> &amp; <span class="art">Figma</span>.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 2: SELECTED ENGINEERING PROJECTS ==================== -->
-    <section id="projects" class="section-block" aria-labelledby="projects-title">
-      <div class="section-intro" data-reveal="up">
-        <div>
-          <span class="badge badge-amber" style="margin-bottom:0.5rem">Interactive Engineering Case Studies</span>
-          <h2 id="projects-title" class="section-title">Selected engineering works</h2>
-        </div>
-        <p class="section-sub">Each project below pairs an auto-playing visual showcase with a live interactive workbench powered by its real dataset or source code.</p>
-      </div>
-
-      <!-- =====================================================================
-           PROJECT 1: GROCERY BASKET ANALYSIS (AMBER THEME)
-           ===================================================================== -->
-      <article id="project-grocery" class="project-card" data-reveal="up" aria-labelledby="p1-heading">
-        <header class="project-header">
-          <div>
-            <span class="badge badge-amber">Project 01 // Data Engineering &amp; OLAP Warehouse</span>
-            <h3 id="p1-heading" class="project-title" style="margin-top:0.65rem">Grocery Basket Analysis</h3>
-            <p class="project-subtitle">End-to-End Data Engineering Lifecycle</p>
-            <p class="project-summary">
-              Designed a Star Schema data warehouse and automated ETL pipeline for 1,000 supermarket transactions across three regional branches (Yangon, Naypyitaw, Mandalay), connecting the resulting data mart to Power BI for revenue and product-line analysis.
-            </p>
-          </div>
-
-          <dl class="meta-table">
-            <div class="meta-row"><dt>Domain</dt><dd>Data Engineering &amp; OLAP Warehouse</dd></div>
-            <div class="meta-row"><dt>Year</dt><dd class="tnum">2026</dd></div>
-            <div class="meta-row"><dt>Stack</dt><dd><span class="art">MySQL</span><span class="art">Pentaho Kettle</span><span class="art">Power BI</span></dd></div>
-            <div class="meta-row"><dt>Artifacts</dt><dd><span class="art">Orchestration.kjb</span><span class="art">olap.sql</span><span class="art">VisualizationNew.pbix</span></dd></div>
-          </dl>
-        </header>
-
-        <!-- AUTO-PLAYING VISUAL MEDIA SLIDER FOR PROJECT 1 -->
-        <div class="media-slider" data-auto-slider="grocery" aria-label="Grocery Basket Analysis visual gallery slider">
-          <div class="media-slider-head">
-            <div style="display:flex;align-items:center;gap:0.65rem">
-              <span class="badge badge-ok">Auto-Advancing Visual Gallery</span>
-              <span data-slider-title style="font-size:13.5px;font-weight:600;color:var(--ink)">1 / 3: Power BI Executive Dashboard Canvas (VisualizationNew.pbix)</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:0.45rem">
-              <span class="mono" style="font-size:11.5px;color:var(--muted)">Click image to zoom full-screen</span>
-              <button type="button" data-slider-prev class="icon-btn" aria-label="Previous project visual">
-                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-              </button>
-              <button type="button" data-slider-next class="icon-btn" aria-label="Next project visual">
-                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="media-slide-frame">
-            <div class="media-slide-item" data-slide-index="0" data-slide-label="1 / 3: Power BI Executive Dashboard Canvas (VisualizationNew.pbix)">
-              <img src="assets/img/powerbi-dashboard-canvas.svg" alt="Power BI report layout from VisualizationNew.pbix showing 4 KPI cards, city slicer, and 4 charts" data-lightbox-src="assets/img/powerbi-dashboard-canvas.svg" data-lightbox-caption="Power BI Executive Dashboard Canvas reconstructed from VisualizationNew.pbix ($322,966.75 across 1,000 invoices)">
-            </div>
-            <div class="media-slide-item" data-slide-index="1" data-slide-label="2 / 3: Pentaho Data Integration (Spoon) ETL Canvas (Orchestration.kjb & SalesFact.ktr)" hidden>
-              <img src="assets/img/pentaho-orchestration-canvas.svg" alt="Pentaho Data Integration Spoon canvas showing Orchestration.kjb and SalesFact.ktr steps" data-lightbox-src="assets/img/pentaho-orchestration-canvas.svg" data-lightbox-caption="Pentaho Data Integration (Spoon) workflow for Orchestration.kjb and SalesFact.ktr (4 Database Lookups)">
-            </div>
-            <div class="media-slide-item" data-slide-index="2" data-slide-label="3 / 3: Three-Tier Data Warehouse Workflow (Final Report Data Engineering Group 7.pdf)" hidden>
-              <img src="assets/img/report-workflow-fig1.png" alt="Figure 1 Overall Data Workflow from Final Report Data Engineering Group 7 PDF" data-lightbox-src="assets/img/report-workflow-fig1.png" data-lightbox-caption="Three-Tier Architecture Diagram (Figure 1) from Final Report Data Engineering Group 7.pdf">
-            </div>
-
-            <div class="media-slide-bar">
-              <div class="slider-dots" role="tablist" aria-label="Select project visual">
-                <button type="button" class="slider-dot" data-slider-dot="0" aria-selected="true" aria-label="Show Power BI dashboard"></button>
-                <button type="button" class="slider-dot" data-slider-dot="1" aria-selected="false" aria-label="Show Pentaho Kettle workflow"></button>
-                <button type="button" class="slider-dot" data-slider-dot="2" aria-selected="false" aria-label="Show Architecture diagram"></button>
-              </div>
-              <span class="mono" style="font-size:11.5px;color:var(--amber)">Auto-slides every 4.2s • Hover to pause</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Workbench Navigation Tabs -->
-        <div role="tablist" aria-label="Grocery Basket Analysis workbench" class="workbench-tabs">
-          <button type="button" role="tab" id="g-tab-dash" aria-controls="g-panel-dash" aria-selected="true" class="wb-tab">
-            Interactive BI Dashboard <span class="art">1,000 rows</span>
-          </button>
-          <button type="button" role="tab" id="g-tab-sql" aria-controls="g-panel-sql" aria-selected="false" tabindex="-1" class="wb-tab">
-            SQL Console <span class="art">sql.js</span>
-          </button>
-          <button type="button" role="tab" id="g-tab-etl" aria-controls="g-panel-etl" aria-selected="false" tabindex="-1" class="wb-tab">
-            ETL Pipeline <span class="art">Orchestration.kjb</span>
-          </button>
-          <button type="button" role="tab" id="g-tab-schema" aria-controls="g-panel-schema" aria-selected="false" tabindex="-1" class="wb-tab">
-            Star Schema <span class="art">olap.sql</span>
-          </button>
-          <button type="button" role="tab" id="g-tab-shots" aria-controls="g-panel-shots" aria-selected="false" tabindex="-1" class="wb-tab">
-            All Diagrams Gallery
-          </button>
-        </div>
-
-        <!-- TAB 1: Interactive BI Dashboard -->
-        <section role="tabpanel" id="g-panel-dash" aria-labelledby="g-tab-dash" class="wb-panel">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.9rem">
-            <p style="font-size:14px;color:var(--muted)">Filter the 1,000 transactions from <span class="art">SuperMarket Analysis.csv</span> or click any bar to slice the warehouse metrics.</p>
-            <div style="display:flex;align-items:center;gap:0.65rem">
-              <span id="g-match-count" class="badge badge-amber">1,000 / 1,000 rows</span>
-              <button type="button" id="g-filter-reset" class="btn btn-ghost btn-sm">Reset filters</button>
-            </div>
-          </div>
-
-          <div class="filter-bar">
-            <div class="control-field">
-              <label for="g-filter-city">City (LocationDimension)</label>
-              <select id="g-filter-city" class="control-select">
-                <option value="">All cities (3 branches)</option>
-                <option value="Naypyitaw">Naypyitaw (Branch Giza)</option>
-                <option value="Yangon">Yangon (Branch Alex)</option>
-                <option value="Mandalay">Mandalay (Branch Cairo)</option>
-              </select>
-            </div>
-
-            <div class="control-field">
-              <label for="g-filter-line">Product line (ProductDimension)</label>
-              <select id="g-filter-line" class="control-select">
-                <option value="">All 6 product lines</option>
-                <option value="Food and beverages">Food and beverages</option>
-                <option value="Sports and travel">Sports and travel</option>
-                <option value="Electronic accessories">Electronic accessories</option>
-                <option value="Fashion accessories">Fashion accessories</option>
-                <option value="Home and lifestyle">Home and lifestyle</option>
-                <option value="Health and beauty">Health and beauty</option>
-              </select>
-            </div>
-
-            <div class="control-field">
-              <label for="g-filter-month">Month (TimeDimension)</label>
-              <select id="g-filter-month" class="control-select">
-                <option value="">All Q1 2019 (Jan - Mar)</option>
-                <option value="1">January 2019</option>
-                <option value="2">February 2019</option>
-                <option value="3">March 2019</option>
-              </select>
-            </div>
-
-            <div class="control-field">
-              <label for="g-filter-cust">Customer type (CustomerDimension)</label>
-              <select id="g-filter-cust" class="control-select">
-                <option value="">All customer types</option>
-                <option value="Member">Member</option>
-                <option value="Normal">Normal</option>
-              </select>
-            </div>
-
-            <div class="control-field">
-              <label for="g-filter-pay">Payment mode</label>
-              <select id="g-filter-pay" class="control-select">
-                <option value="">All payment methods</option>
-                <option value="Ewallet">Ewallet</option>
-                <option value="Cash">Cash</option>
-                <option value="Credit card">Credit card</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="kpi-grid" style="margin-top:1rem">
-            <div class="kpi-card">
-              <p class="kpi-label">Total Revenue Tracked</p>
-              <p id="g-kpi-rev" class="kpi-value tnum">$322,966.75</p>
-              <p id="g-kpi-gross" class="kpi-sub tnum">Gross income: $15,379.37</p>
-            </div>
-            <div class="kpi-card">
-              <p class="kpi-label">Average Customer Rating</p>
-              <p id="g-kpi-rating" class="kpi-value tnum">6.97 / 10</p>
-              <p id="g-kpi-rating-sub" class="kpi-sub tnum">1,000 rated invoices</p>
-            </div>
-            <div class="kpi-card">
-              <p class="kpi-label">Transactions</p>
-              <p id="g-kpi-txns" class="kpi-value tnum">1,000</p>
-              <p id="g-kpi-units" class="kpi-sub tnum">5,510 units sold</p>
-            </div>
-            <div class="kpi-card">
-              <p class="kpi-label">Leading Product Line</p>
-              <p id="g-kpi-top" class="kpi-value" style="font-family:var(--font-sans);font-size:1.2rem">Food and beverages</p>
-              <p id="g-kpi-top-sub" class="kpi-sub tnum">$56,144.84 (174 txns)</p>
-            </div>
-          </div>
-
-          <div class="dash-grid">
-            <div class="panel-card">
-              <div class="panel-head">
-                <h4 class="panel-title">Revenue by product line</h4>
-                <span class="panel-meta">Click a bar to filter • uniform 4.76% gross margin</span>
-              </div>
-              <div id="g-chart-lines" class="bar-list"></div>
-            </div>
-
-            <div style="display:grid;gap:1.15rem">
-              <div class="panel-card">
-                <div class="panel-head">
-                  <h4 class="panel-title">Revenue by city &amp; branch</h4>
-                  <span class="panel-meta">Click a city to filter</span>
-                </div>
-                <div id="g-chart-cities" class="bar-list"></div>
-              </div>
-
-              <div class="panel-card">
-                <div class="panel-head">
-                  <h4 class="panel-title">Monthly revenue trend (Q1 2019)</h4>
-                  <span class="panel-meta">89 active calendar days</span>
-                </div>
-                <div id="g-chart-months" class="bar-list"></div>
-                <div id="g-cust-split" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--rule)"></div>
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top:1.25rem">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:0.5rem">
-              <h4 class="panel-title">Sample matching records from <span class="mono">olap.SalesFact</span></h4>
-              <span class="panel-meta">Showing first 6 matching invoices</span>
-            </div>
-            <div class="data-table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>invoice_id</th>
-                    <th>Date</th>
-                    <th>city (branch)</th>
-                    <th>product_line</th>
-                    <th>customer</th>
-                    <th>payment</th>
-                    <th class="num">qty</th>
-                    <th class="num">sales</th>
-                    <th class="num">rating</th>
-                  </tr>
-                </thead>
-                <tbody id="g-sample-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 2: Interactive SQL Console -->
-        <section role="tabpanel" id="g-panel-sql" aria-labelledby="g-tab-sql" class="wb-panel" hidden>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.85rem">
-            <p style="font-size:14px;color:var(--muted)">Query the 5 Star Schema tables (<span class="art">salesfact</span>, <span class="art">productdimension</span>, <span class="art">locationdimension</span>, <span class="art">customerdimension</span>, <span class="art">timedimension</span>) directly in your browser.</p>
-            <span id="sql-engine-badge" class="badge badge-amber">In-Memory Star Schema Engine</span>
-          </div>
-
-          <div class="sql-presets" role="group" aria-label="Preset SQL queries">
-            <button type="button" class="preset-chip" data-sql-preset="product_revenue" aria-pressed="true">1. Revenue by product line</button>
-            <button type="button" class="preset-chip" data-sql-preset="city_branch" aria-pressed="false">2. Branch &amp; city performance</button>
-            <button type="button" class="preset-chip" data-sql-preset="monthly_trend" aria-pressed="false">3. Monthly revenue trend</button>
-            <button type="button" class="preset-chip" data-sql-preset="customer_segment" aria-pressed="false">4. Customer segment &amp; gender</button>
-            <button type="button" class="preset-chip" data-sql-preset="top_invoices" aria-pressed="false">5. Top 10 largest invoices</button>
-          </div>
-
-          <div class="sql-editor-box">
-            <div class="sql-toolbar">
-              <span class="mono" style="font-size:12px;color:var(--ink)">SQL Query Editor (Ctrl+Enter to run)</span>
-              <button type="button" id="sql-run-btn" class="btn btn-amber btn-sm">Run Query</button>
-            </div>
-            <label for="sql-editor-input" class="sr-only">SQL query</label>
-            <textarea id="sql-editor-input" class="sql-textarea" spellcheck="false"></textarea>
-          </div>
-
-          <div style="margin-top:1rem">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.45rem">
-              <span class="panel-title">Query result set</span>
-              <span id="sql-result-meta" class="panel-meta"></span>
-            </div>
-            <div id="sql-result-wrap" class="data-table-wrap"></div>
-          </div>
-        </section>
-
-        <!-- TAB 3: ETL Pipeline (Orchestration.kjb) -->
-        <section role="tabpanel" id="g-panel-etl" aria-labelledby="g-tab-etl" class="wb-panel" hidden>
-          <p style="max-width:66ch;color:var(--muted)">
-            Raw data from <span class="art">SuperMarket Analysis.csv</span> is staged in MySQL (<span class="art">oltp.supermarket_sales</span>) and loaded into the <span class="art">olap</span> warehouse through five sequential Pentaho Kettle transformations orchestrated by <span class="art">Orchestration.kjb</span>. Select any step below to inspect its exact Kettle implementation.
-          </p>
-
-          <div role="tablist" aria-label="Pentaho job execution steps" class="pipeline-grid" style="margin-top:1.25rem">
-            <button type="button" role="tab" id="etl-s1-tab" aria-controls="etl-s1-panel" aria-selected="true" class="pipe-card">
-              <span class="pipe-step-num">1</span>
-              <p class="mono" style="margin-top:0.55rem;font-size:13px;font-weight:600;color:var(--ink)">LocationDimension.ktr</p>
-              <p style="margin-top:0.2rem;font-size:12px;color:var(--muted)">3 branch &amp; city pairs</p>
-            </button>
-            <button type="button" role="tab" id="etl-s2-tab" aria-controls="etl-s2-panel" aria-selected="false" tabindex="-1" class="pipe-card">
-              <span class="pipe-step-num">2</span>
-              <p class="mono" style="margin-top:0.55rem;font-size:13px;font-weight:600;color:var(--ink)">ProductDimension.ktr</p>
-              <p style="margin-top:0.2rem;font-size:12px;color:var(--muted)">6 product lines</p>
-            </button>
-            <button type="button" role="tab" id="etl-s3-tab" aria-controls="etl-s3-panel" aria-selected="false" tabindex="-1" class="pipe-card">
-              <span class="pipe-step-num">3</span>
-              <p class="mono" style="margin-top:0.55rem;font-size:13px;font-weight:600;color:var(--ink)">CustomerDimension.ktr</p>
-              <p style="margin-top:0.2rem;font-size:12px;color:var(--muted)">4 customer segments</p>
-            </button>
-            <button type="button" role="tab" id="etl-s4-tab" aria-controls="etl-s4-panel" aria-selected="false" tabindex="-1" class="pipe-card">
-              <span class="pipe-step-num">4</span>
-              <p class="mono" style="margin-top:0.55rem;font-size:13px;font-weight:600;color:var(--ink)">TimeDimension.ktr</p>
-              <p style="margin-top:0.2rem;font-size:12px;color:var(--muted)">89 calendar dates</p>
-            </button>
-            <button type="button" role="tab" id="etl-s5-tab" aria-controls="etl-s5-panel" aria-selected="false" tabindex="-1" class="pipe-card">
-              <span class="pipe-step-num">5</span>
-              <p class="mono" style="margin-top:0.55rem;font-size:13px;font-weight:600;color:var(--ink)">SalesFact.ktr</p>
-              <p style="margin-top:0.2rem;font-size:12px;color:var(--muted)">1,000 fact records</p>
-            </button>
-          </div>
-
-          <div style="margin-top:1rem">
-            <div role="tabpanel" id="etl-s1-panel" aria-labelledby="etl-s1-tab" class="panel-card">
-              <h4 class="panel-title">Step 1: <span class="mono">LocationDimension.ktr</span></h4>
-              <p style="margin-top:0.4rem;font-size:14px">Reads <span class="art">SELECT branch, city FROM oltp.supermarket_sales</span> and runs a Kettle <strong>Combination lookup/update</strong> step against <span class="art">olap.LocationDimension</span> to issue surrogate keys <span class="art">location_id</span> 1 to 3 (Alex/Yangon, Giza/Naypyitaw, Cairo/Mandalay).</p>
-            </div>
-            <div role="tabpanel" id="etl-s2-panel" aria-labelledby="etl-s2-tab" class="panel-card" hidden>
-              <h4 class="panel-title">Step 2: <span class="mono">ProductDimension.ktr</span></h4>
-              <p style="margin-top:0.4rem;font-size:14px">Selects <span class="art">product_line</span> from staging and runs <strong>Combination lookup/update</strong> to populate <span class="art">olap.ProductDimension</span> with surrogate keys <span class="art">product_id</span> for all six supermarket categories.</p>
-            </div>
-            <div role="tabpanel" id="etl-s3-panel" aria-labelledby="etl-s3-tab" class="panel-card" hidden>
-              <h4 class="panel-title">Step 3: <span class="mono">CustomerDimension.ktr</span></h4>
-              <p style="margin-top:0.4rem;font-size:14px">Extracts <span class="art">customer_type</span> and <span class="art">gender</span> from staging and resolves the 4 distinct combinations (Member/Female, Member/Male, Normal/Female, Normal/Male) into <span class="art">customer_id</span> 1 to 4.</p>
-            </div>
-            <div role="tabpanel" id="etl-s4-panel" aria-labelledby="etl-s4-tab" class="panel-card" hidden>
-              <h4 class="panel-title">Step 4: <span class="mono">TimeDimension.ktr</span></h4>
-              <p style="margin-top:0.4rem;font-size:14px">Parses string dates with <span class="art">STR_TO_DATE(Date, '%m/%d/%Y')</span>, extracts <span class="art">day</span>, <span class="art">month</span>, <span class="art">year</span>, <span class="art">day_name</span>, and <span class="art">quarter</span>, deduplicates the stream with a Kettle <strong>Unique rows (HashSet)</strong> step, and writes 89 unique dates into <span class="art">olap.TimeDimension</span>.</p>
-            </div>
-            <div role="tabpanel" id="etl-s5-panel" aria-labelledby="etl-s5-tab" class="panel-card" hidden>
-              <h4 class="panel-title">Step 5: <span class="mono">SalesFact.ktr</span></h4>
-              <p style="margin-top:0.4rem;font-size:14px">Queries the latest loaded date from the warehouse, reads staging transactions, chains four <strong>Database lookup</strong> steps to attach <span class="art">location_id</span>, <span class="art">product_id</span>, <span class="art">customer_id</span>, and <span class="art">time_id</span>, and outputs the rows into <span class="art">olap.SalesFact</span>.</p>
-            </div>
-          </div>
-
-          <div style="margin-top:1.25rem;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-            <div>
-              <h4 class="panel-title" style="margin-bottom:0.5rem">High-water mark SQL inside <span class="mono">SalesFact.ktr</span></h4>
-<pre class="code-block"><span class="c">-- Table input 2 (olap): get latest loaded timestamp</span>
-<span class="k">SELECT</span> IFNULL(MAX(Date), '1900-01-01') <span class="k">AS</span> latest_date
-<span class="k">FROM</span> olap.salesfact sf
-<span class="k">JOIN</span> olap.timedimension td <span class="k">ON</span> sf.time_id = td.time_id;
-
-<span class="c">-- Table input (oltp): pull staging rows</span>
-<span class="k">SELECT</span> invoice_id, branch, city, customer_type, gender,
-       product_line, unit_price, quantity, tax_five_percent,
-       sales, STR_TO_DATE(Date, '%m/%d/%Y') <span class="k">AS</span> date_formatted,
-       Time, payment, cogs, gross_margin_percentage,
-       gross_income, rating
-<span class="k">FROM</span> oltp.supermarket_sales
-<span class="k">WHERE</span> DATE &gt; ?;</pre>
-            </div>
-
-            <aside class="audit-note" aria-labelledby="audit-heading">
-              <h4 id="audit-heading" class="panel-title" style="color:var(--amber)">Warehouse data quality audit (idempotent reload fix)</h4>
-              <p style="margin-top:0.55rem;font-size:13.5px;color:var(--muted)">
-                Reconciling <span class="art">olap.sql</span> against <span class="art">SuperMarket Analysis.csv</span> revealed why the raw dump reported $1.08M to $1.29M across 3,380 fact rows when the 1,000 source invoices sum to <strong style="color:var(--ink)">$322,966.75</strong>:
+  <main>
+    <!-- SECTION 1: HERO — 215svh Sticky Refractive Water-Droplet Stage -->
+    <section id="heroStage" class="hero-stage" aria-label="Introduction">
+      <div class="hero-sticky">
+        <canvas
+          id="heroDropletCanvas"
+          class="hero-canvas"
+          aria-hidden="true"
+        ></canvas>
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="hero-overlay">
+          <div class="hero-content">
+            <span class="hero-kicker">Scroll to expand</span>
+
+            <h1 class="hero-name">
+              FARELLINO <span class="hero-name__outline">AUDRIC</span>
+            </h1>
+
+            <div class="hero-reveal">
+              <p class="hero-subtitle">
+                Computer Science Undergraduate (Database Technology) at BINUS University — building offline-first software, reliable databases, and practical data systems.
               </p>
-              <ul style="margin-top:0.55rem;display:grid;gap:0.45rem;font-size:13px;color:var(--muted);list-style:disc;padding-left:1.2rem">
-                <li>In <span class="art">SalesFact.ktr</span>, <span class="art">WHERE DATE &gt; ?</span> compares the unparsed <span class="art">M/D/YYYY</span> string column in staging against the ISO timestamp parameter, allowing repeated job runs to re-insert existing invoices.</li>
-                <li><span class="art">ProductDimension</span> contained a 7th row (<span class="art">product_id = 7, 'Product line'</span>) from an unskipped CSV header row.</li>
-                <li><strong>Fix applied in this dashboard:</strong> filter on <span class="art">STR_TO_DATE(Date, '%m/%d/%Y') &gt; ?</span>, enforce <span class="art">UNIQUE KEY (invoice_id)</span> on <span class="art">SalesFact</span>, and enable header skipping during CSV staging.</li>
-              </ul>
-            </aside>
-          </div>
-        </section>
 
-        <!-- TAB 4: Star Schema (olap.sql) -->
-        <section role="tabpanel" id="g-panel-schema" aria-labelledby="g-tab-schema" class="wb-panel" hidden>
-          <p style="max-width:66ch;color:var(--muted);margin-bottom:1.25rem">
-            The <span class="art">olap</span> schema centers on <span class="art">SalesFact</span> (8 quantitative measures, 4 foreign keys, and 4 transaction attributes) surrounded by four denormalized dimension tables indexed for fast Kettle lookup resolution.
+              <div class="status-pill">
+                <span class="status-pill__dot" aria-hidden="true"></span>
+                <span>Seeking 1-Year Internship · Feb 2027 – Feb 2028</span>
+              </div>
+
+              <div class="hero-actions">
+                <a class="btn btn--primary" href="#projects">
+                  <span>View Selected Work</span>
+                  <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M19 12l-7 7-7-7"></path>
+                  </svg>
+                </a>
+                <a class="btn btn--glass" href="#contact">
+                  <span>Get in Touch</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-cue" aria-hidden="true">
+            <span class="hero-cue__line"></span>
+            <span>Scroll to enter</span>
+            <span class="hero-cue__line"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: OVERVIEW / POSITIONING -->
+    <section id="overview" class="section" aria-labelledby="overviewHeading">
+      <div class="container overview-grid">
+        <div class="reveal-on-scroll">
+          <span class="eyebrow">01 / Overview</span>
+          <h2 id="overviewHeading" class="overview-lead" style="margin-top: 22px;">
+            I engineer resilient <em>offline-first</em> applications, clean relational database architectures, and end-to-end data pipelines built for real-world operations.
+          </h2>
+          <p class="overview-sub" style="margin-top: 22px;">
+            From deploying production POS software across three live mall branches to crafting responsive web applications and orchestrating Pentaho star-schema ETL warehouses, I focus on systems that stay fast, deterministic, and verifiable under pressure.
           </p>
-
-          <div class="schema-layout">
-            <div style="display:grid;gap:1rem">
-              <div class="schema-table">
-                <div class="schema-table-head">
-                  <span>CustomerDimension</span>
-                  <span style="font-size:11px;color:var(--muted)">4 rows</span>
-                </div>
-                <ul class="schema-cols">
-                  <li><span class="key key-pk">PK</span><span>customer_id</span><span class="schema-type">bigint(20)</span></li>
-                  <li><span class="key key-none">--</span><span>customer_type</span><span class="schema-type">varchar(15)</span></li>
-                  <li><span class="key key-none">--</span><span>gender</span><span class="schema-type">varchar(10)</span></li>
-                </ul>
-              </div>
-
-              <div class="schema-table">
-                <div class="schema-table-head">
-                  <span>LocationDimension</span>
-                  <span style="font-size:11px;color:var(--muted)">3 rows</span>
-                </div>
-                <ul class="schema-cols">
-                  <li><span class="key key-pk">PK</span><span>location_id</span><span class="schema-type">bigint(20)</span></li>
-                  <li><span class="key key-none">--</span><span>branch</span><span class="schema-type">varchar(15)</span></li>
-                  <li><span class="key key-none">--</span><span>city</span><span class="schema-type">varchar(30)</span></li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="schema-table schema-table-fact">
-              <div class="schema-table-head" style="background:var(--amber-tint);border-bottom-color:var(--amber-border)">
-                <span style="color:var(--amber)">SalesFact</span>
-                <span style="font-size:11px;color:var(--amber)">1,000 invoices • 16 cols</span>
-              </div>
-              <ul class="schema-cols">
-                <li><span class="key key-none">--</span><span>invoice_id</span><span class="schema-type">varchar(20)</span></li>
-                <li><span class="key key-fk">FK</span><span>location_id</span><span class="schema-type">bigint(20)</span></li>
-                <li><span class="key key-fk">FK</span><span>product_id</span><span class="schema-type">bigint(20)</span></li>
-                <li><span class="key key-fk">FK</span><span>customer_id</span><span class="schema-type">bigint(20)</span></li>
-                <li><span class="key key-fk">FK</span><span>time_id</span><span class="schema-type">bigint(20)</span></li>
-                <li><span class="key key-none">--</span><span>unit_price</span><span class="schema-type">double</span></li>
-                <li><span class="key key-none">--</span><span>quantity</span><span class="schema-type">int(11)</span></li>
-                <li><span class="key key-none">--</span><span>tax_five_percent</span><span class="schema-type">double</span></li>
-                <li><span class="key key-none">--</span><span>sales</span><span class="schema-type">double</span></li>
-                <li><span class="key key-none">--</span><span>cogs</span><span class="schema-type">double</span></li>
-                <li><span class="key key-none">--</span><span>gross_margin_percentage</span><span class="schema-type">double</span></li>
-                <li><span class="key key-none">--</span><span>gross_income</span><span class="schema-type">double</span></li>
-                <li><span class="key key-none">--</span><span>rating</span><span class="schema-type">double</span></li>
-                <li><span class="key key-none">--</span><span>Date / Time / payment</span><span class="schema-type">datetime / varchar</span></li>
-              </ul>
-            </div>
-
-            <div style="display:grid;gap:1rem">
-              <div class="schema-table">
-                <div class="schema-table-head">
-                  <span>ProductDimension</span>
-                  <span style="font-size:11px;color:var(--muted)">6 product lines</span>
-                </div>
-                <ul class="schema-cols">
-                  <li><span class="key key-pk">PK</span><span>product_id</span><span class="schema-type">bigint(20)</span></li>
-                  <li><span class="key key-none">--</span><span>product_line</span><span class="schema-type">varchar(50)</span></li>
-                </ul>
-              </div>
-
-              <div class="schema-table">
-                <div class="schema-table-head">
-                  <span>TimeDimension</span>
-                  <span style="font-size:11px;color:var(--muted)">89 dates</span>
-                </div>
-                <ul class="schema-cols">
-                  <li><span class="key key-pk">PK</span><span>time_id</span><span class="schema-type">bigint(20)</span></li>
-                  <li><span class="key key-none">--</span><span>full_date</span><span class="schema-type">datetime</span></li>
-                  <li><span class="key key-none">--</span><span>day / month / year</span><span class="schema-type">int(11)</span></li>
-                  <li><span class="key key-none">--</span><span>day_name</span><span class="schema-type">varchar(9)</span></li>
-                  <li><span class="key key-none">--</span><span>quarter</span><span class="schema-type">int(11)</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 5: All Diagrams Gallery -->
-        <section role="tabpanel" id="g-panel-shots" aria-labelledby="g-tab-shots" class="wb-panel" hidden>
-          <div class="shot-grid">
-            <figure class="shot-figure">
-              <img src="assets/img/pentaho-orchestration-canvas.svg" alt="Pentaho Data Integration Spoon canvas showing Orchestration.kjb and SalesFact.ktr steps" width="1280" height="740" loading="lazy" data-lightbox-src="assets/img/pentaho-orchestration-canvas.svg" data-lightbox-caption="Pentaho Data Integration (Spoon) workflow for Orchestration.kjb and SalesFact.ktr">
-              <figcaption class="shot-caption">
-                <span>Pentaho Data Integration (Spoon) workflow for <span class="mono">Orchestration.kjb</span> and <span class="mono">SalesFact.ktr</span></span>
-                <span class="mono">5 .ktr + 1 .kjb (Click to zoom)</span>
-              </figcaption>
-            </figure>
-
-            <div class="shot-grid shot-grid-2">
-              <figure class="shot-figure">
-                <img src="assets/img/powerbi-dashboard-canvas.svg" alt="Power BI report layout from VisualizationNew.pbix showing 4 KPI cards, city slicer, and 4 charts" width="1280" height="720" loading="lazy" data-lightbox-src="assets/img/powerbi-dashboard-canvas.svg" data-lightbox-caption="Power BI report canvas reconstructed from VisualizationNew.pbix">
-                <figcaption class="shot-caption">
-                  <span>Power BI report canvas reconstructed from <span class="mono">VisualizationNew.pbix</span></span>
-                  <span class="mono">1280 × 720 (Click to zoom)</span>
-                </figcaption>
-              </figure>
-
-              <figure class="shot-figure">
-                <img src="assets/img/report-workflow-fig1.png" alt="Figure 1 Overall Data Workflow from Final Report Data Engineering Group 7 PDF" width="2048" height="1117" loading="lazy" data-lightbox-src="assets/img/report-workflow-fig1.png" data-lightbox-caption="Three-tier architecture diagram from Final Report Data Engineering Group 7.pdf">
-                <figcaption class="shot-caption">
-                  <span>Three-tier architecture diagram from <span class="mono">Final Report Data Engineering Group 7.pdf</span></span>
-                  <span class="mono">Figure 1 (Click to zoom)</span>
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-        </section>
-      </article>
-
-      <!-- =====================================================================
-           PROJECT 2: JAKARTAFLOODPREDICT AI (CYAN THEME)
-           ===================================================================== -->
-      <article id="project-flood" class="project-card project-card-cyan" data-reveal="up" aria-labelledby="p2-heading">
-        <header class="project-header">
-          <div>
-            <span class="badge badge-cyan">Project 02 // Machine Learning &amp; Geospatial App</span>
-            <h3 id="p2-heading" class="project-title" style="margin-top:0.65rem">JakartaFloodPredict AI</h3>
-            <p class="project-subtitle">Early Flood Warning &amp; Spatial Risk Simulator</p>
-            <p class="project-summary">
-              Built an interactive flood depth prediction tool and choropleth risk map for Jakarta using Multiple Linear Regression trained on 4,698 Indonesian government flood records.
-            </p>
-          </div>
-
-          <dl class="meta-table">
-            <div class="meta-row"><dt>Role</dt><dd>Lead AI Programmer</dd></div>
-            <div class="meta-row"><dt>Year</dt><dd class="tnum">2025</dd></div>
-            <div class="meta-row"><dt>Stack</dt><dd><span class="art">Python</span><span class="art">Scikit-Learn</span><span class="art">Streamlit</span><span class="art">Plotly</span><span class="art">GeoJSON</span></dd></div>
-            <div class="meta-row"><dt>Repository</dt><dd><a href="https://github.com/MarcelFarel/AI-Streamlit" target="_blank" rel="noopener noreferrer" class="text-link mono" style="font-size:12.5px">github.com/MarcelFarel/AI-Streamlit</a></dd></div>
-          </dl>
-        </header>
-
-        <!-- Workbench Tabs -->
-        <div role="tablist" aria-label="JakartaFloodPredict AI workbench" class="workbench-tabs">
-          <button type="button" role="tab" id="f-tab-sim" aria-controls="f-panel-sim" aria-selected="true" class="wb-tab">
-            Interactive Risk Simulator <span class="art">4,698 records</span>
-          </button>
-          <button type="button" role="tab" id="f-tab-fit" aria-controls="f-panel-fit" aria-selected="false" tabindex="-1" class="wb-tab">
-            Model Fit &amp; Scatter Explorer <span class="art">R² = 0.5110</span>
-          </button>
-          <button type="button" role="tab" id="f-tab-code" aria-controls="f-panel-code" aria-selected="false" tabindex="-1" class="wb-tab">
-            Data Cleaning &amp; Code <span class="art">Main.py</span>
-          </button>
-          <button type="button" role="tab" id="f-tab-shot" aria-controls="f-panel-shot" aria-selected="false" tabindex="-1" class="wb-tab">
-            Streamlit Interface Preview
-          </button>
         </div>
 
-        <!-- TAB 1: Interactive Flood Risk Simulator -->
-        <section role="tabpanel" id="f-panel-sim" aria-labelledby="f-tab-sim" class="wb-panel">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.9rem">
-            <p style="font-size:14px;color:var(--muted)">Select any administrative zone in Jakarta (<span class="art">Kota &gt; Kecamatan &gt; Kelurahan &gt; RW</span>) and adjust rainfall intensity and duration to run the trained <span class="art">LinearRegression</span> model.</p>
-            <div style="display:flex;flex-wrap:wrap;gap:0.4rem">
-              <button type="button" class="preset-chip" data-flood-scenario="Jakarta Barat|Cengkareng|Cengkareng Barat|01|100|120">Benchmark: Cengkareng Barat (42.8 cm)</button>
-              <button type="button" class="preset-chip" data-flood-scenario="Jakarta Selatan|Tebet|Kampung Melayu|04|30|45">Light rain (Aman)</button>
-              <button type="button" class="preset-chip" data-flood-scenario="Jakarta Timur|Jatinegara|Bidara Cina|07|220|240">Heavy storm (Bahaya)</button>
-              <button type="button" class="preset-chip" data-flood-scenario="Jakarta Utara|Penjaringan|Pejagalan|05|420|480">Extreme (Evakuasi)</button>
+        <div class="fact-strip reveal-on-scroll" aria-label="Key profile highlights">
+          <div class="fact-item">
+            <span class="fact-item__label">Education</span>
+            <span class="fact-item__value">BINUS University</span>
+            <span class="fact-item__detail">B.Sc. Computer Science · Database Technology Stream (GPA 3.29 / 4.00)</span>
+          </div>
+          <div class="fact-item">
+            <span class="fact-item__label">Production Impact</span>
+            <span class="fact-item__value">3 Mall Branches</span>
+            <span class="fact-item__detail">Live offline-first POS, ride-timer &amp; Bluetooth thermal printing in daily use</span>
+          </div>
+          <div class="fact-item">
+            <span class="fact-item__label">Availability</span>
+            <span class="fact-item__value">Feb 2027 – 2028</span>
+            <span class="fact-item__detail">Seeking a 1-Year Internship in Software, Full-Stack, or Data Engineering</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SELECTED WORK — Pinned 3D Depth Stage + Clean Grid Toggle -->
+    <section id="projects" class="work-section" data-view="3d" aria-labelledby="workHeading">
+      <div class="container work-header">
+        <div class="work-header__left">
+          <span class="eyebrow">02 / Selected Work</span>
+          <h2 id="workHeading" class="sr-only">Selected Engineering Projects</h2>
+          <span id="workCountLabel" class="work-header__meta">04 PROJECTS · CLICK ANY CARD FOR ARCHITECTURE</span>
+        </div>
+
+        <div class="work-header__controls">
+          <div class="segmented-toggle" role="group" aria-label="Project view mode">
+            <button
+              type="button"
+              class="segmented-toggle__btn is-active"
+              data-work-view="3d"
+              aria-pressed="true"
+            >
+              3D Stage
+            </button>
+            <button
+              type="button"
+              class="segmented-toggle__btn"
+              data-work-view="grid"
+              aria-pressed="false"
+            >
+              Clean Grid
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode A: Pinned 3D Z-Axis Fly-Through Stage -->
+      <div id="workPinWrap" class="work-pin-wrap">
+        <div class="work-sticky">
+          <div class="work-backdrop" aria-hidden="true">
+            <span class="work-backdrop__eyebrow">ENGINEERING SHOWCASE · 04 CORE SYSTEMS</span>
+            <div id="workBackdropTitle" class="work-backdrop__title">
+              SELECTED <span class="work-backdrop__accent">WORK.</span>
             </div>
           </div>
 
-          <div class="filter-bar">
-            <div class="control-field">
-              <label for="f-sel-kota">Kota Administrasi</label>
-              <select id="f-sel-kota" class="control-select"></select>
+          <div id="work3dTunnel" class="work-3d-tunnel"></div>
+
+          <div class="work-hud">
+            <div class="work-hud__filters" role="group" aria-label="Filter projects by category">
+              <button type="button" class="filter-chip is-active" data-work-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-chip" data-work-filter="offline-first" aria-pressed="false">Offline-First</button>
+              <button type="button" class="filter-chip" data-work-filter="full-stack" aria-pressed="false">Full-Stack</button>
+              <button type="button" class="filter-chip" data-work-filter="data-ai" aria-pressed="false">Data &amp; AI</button>
             </div>
-            <div class="control-field">
-              <label for="f-sel-kec">Kecamatan</label>
-              <select id="f-sel-kec" class="control-select"></select>
-            </div>
-            <div class="control-field">
-              <label for="f-sel-kel">Kelurahan</label>
-              <select id="f-sel-kel" class="control-select"></select>
-            </div>
-            <div class="control-field">
-              <label for="f-sel-rw">RW (Neighborhood Unit)</label>
-              <select id="f-sel-rw" class="control-select"></select>
+            <div class="work-hud__hint">
+              <span id="workActiveStep" class="work-hud__step">01 / 04</span>
+              <span>Scroll to fly through · Hover to inspect · Click to open</span>
             </div>
           </div>
+        </div>
+      </div>
 
-          <div class="flood-workbench" style="margin-top:1.25rem">
-            <div class="panel-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem">
-              <div>
-                <div class="panel-head">
-                  <h4 class="panel-title">Weather parameters (<span class="mono">Simulasi Cuaca</span>)</h4>
-                  <span id="f-target-label" class="panel-meta" style="color:var(--amber)">Cengkareng Barat (RW 01), Cengkareng, Jakarta Barat</span>
-                </div>
+      <!-- Mode B: Clean Recruiter Grid -->
+      <div class="container work-grid-wrap">
+        <div class="work-grid-filters" role="group" aria-label="Filter projects in grid view">
+          <button type="button" class="filter-chip is-active" data-work-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-chip" data-work-filter="offline-first" aria-pressed="false">Offline-First</button>
+          <button type="button" class="filter-chip" data-work-filter="full-stack" aria-pressed="false">Full-Stack</button>
+          <button type="button" class="filter-chip" data-work-filter="data-ai" aria-pressed="false">Data &amp; AI</button>
+        </div>
+        <div id="workCleanGrid" class="work-clean-grid"></div>
+      </div>
+    </section>
 
-                <div style="display:grid;gap:1rem;margin-top:0.75rem">
-                  <div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem">
-                      <label for="f-sim-rain" style="font-size:13.5px;font-weight:500;color:var(--ink)">Rainfall intensity (<span class="mono">rainFall_mm</span>)</label>
-                      <div style="display:flex;align-items:center;gap:0.35rem">
-                        <input id="f-sim-rain-num" type="number" min="0" max="500" step="5" value="100" class="control-input mono tnum" style="width:76px;padding:0.25rem 0.45rem;text-align:right" aria-label="Rainfall in millimeters">
-                        <span class="mono" style="font-size:12px;color:var(--muted)">mm</span>
-                      </div>
-                    </div>
-                    <input id="f-sim-rain" type="range" min="0" max="500" step="5" value="100" class="range-slider">
-                  </div>
+    <!-- SECTION 4: EXPERIENCE & ACHIEVEMENTS -->
+    <section id="experience" class="section" aria-labelledby="experienceHeading">
+      <div class="container">
+        <header class="section-header" data-motion="reveal">
+          <span class="eyebrow">03 / Experience &amp; Milestones</span>
+          <h2 id="experienceHeading" class="section-title display-heading">
+            <span class="mask-line"><span>EXPERIENCE <span class="section-title__outline">&amp; IMPACT.</span></span></span>
+          </h2>
+        </header>
 
-                  <div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem">
-                      <label for="f-sim-dur" style="font-size:13.5px;font-weight:500;color:var(--ink)">Rain duration (<span class="mono">rainDuration_minutes</span>)</label>
-                      <div style="display:flex;align-items:center;gap:0.35rem">
-                        <input id="f-sim-dur-num" type="number" min="0" max="600" step="15" value="120" class="control-input mono tnum" style="width:76px;padding:0.25rem 0.45rem;text-align:right" aria-label="Duration in minutes">
-                        <span class="mono" style="font-size:12px;color:var(--muted)">min</span>
-                      </div>
-                    </div>
-                    <input id="f-sim-dur" type="range" min="0" max="600" step="15" value="120" class="range-slider">
-                  </div>
-                </div>
-              </div>
+        <div id="expList" class="exp-list" role="list">
+          <div class="exp-timeline" aria-hidden="true">
+            <div id="expTimelineBeam" class="exp-timeline__beam"></div>
+          </div>
 
-              <div style="border-top:1px solid var(--rule);padding-top:1.1rem" aria-live="polite">
-                <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:1rem;align-items:end">
-                  <div>
-                    <p style="font-size:12px;color:var(--muted)">Predicted water level (RW)</p>
-                    <p style="margin-top:0.2rem;display:flex;align-items:baseline;gap:0.4rem">
-                      <span id="f-pred-cm" class="mono tnum" style="font-size:2.6rem;font-weight:700;line-height:1;color:var(--ink)">42.8</span>
-                      <span class="mono" style="font-size:1rem;color:var(--amber)">cm</span>
-                    </p>
-                  </div>
-                  <dl style="display:grid;gap:0.25rem;font-size:12.5px">
-                    <div style="display:flex;justify-content:space-between"><dt>Base regression:</dt><dd id="f-pred-base" class="mono tnum" style="color:var(--ink)">43.9 cm</dd></div>
-                    <div style="display:flex;justify-content:space-between"><dt>RW zone factor:</dt><dd id="f-rw-factor" class="mono tnum" style="color:var(--amber)">0.97x</dd></div>
-                    <div style="display:flex;justify-content:space-between"><dt>Historical RW mean:</dt><dd id="f-rw-mean" class="mono tnum" style="color:var(--ink)">40.5 cm (2 events)</dd></div>
-                  </dl>
-                </div>
-
-                <div id="f-status-banner" class="status-banner status-waspada" style="margin-top:1rem">
-                  STATUS: WASPADA (20 to 70 cm)
-                </div>
-
-                <div class="tier-grid" style="margin-top:0.75rem" role="list" aria-label="Risk tier thresholds">
-                  <div role="listitem" data-flood-tier="aman" class="tier-cell"><strong style="display:block;color:var(--ink)">Aman</strong><span>≤ 20 cm</span></div>
-                  <div role="listitem" data-flood-tier="waspada" class="tier-cell" aria-current="true"><strong style="display:block;color:var(--ink)">Waspada</strong><span>20 - 70 cm</span></div>
-                  <div role="listitem" data-flood-tier="bahaya" class="tier-cell"><strong style="display:block;color:var(--ink)">Bahaya</strong><span>70 - 150 cm</span></div>
-                  <div role="listitem" data-flood-tier="evakuasi" class="tier-cell"><strong style="display:block;color:var(--ink)">Evakuasi</strong><span>&gt; 150 cm</span></div>
-                </div>
+          <article class="exp-row" data-motion="reveal" role="listitem">
+            <span class="exp-row__node" aria-hidden="true"></span>
+            <div class="exp-row__meta">
+              <span class="exp-row__period">2025 – Present</span>
+              <span class="exp-row__type">Freelance Engineering</span>
+            </div>
+            <div class="exp-row__role">
+              <h3 class="exp-row__title">Freelance Software Developer</h3>
+              <span class="exp-row__org">Kasir DinoPlay</span>
+            </div>
+            <div class="exp-row__body">
+              <p class="exp-row__desc">
+                Built and deployed an offline-first POS, ride-timer, voucher redemption, and Bluetooth ESC/POS thermal receipt printing app operating daily across 3 shopping mall branches.
+              </p>
+              <div class="exp-row__tags">
+                <span class="tech-tag">Vanilla JS</span>
+                <span class="tech-tag">Capacitor 6</span>
+                <span class="tech-tag">Supabase</span>
+                <span class="tech-tag">Vercel</span>
               </div>
             </div>
+          </article>
 
-            <div class="panel-card">
-              <div class="panel-head">
-                <h4 class="panel-title">Spatial risk map (<span class="mono">jakarta_geo.json</span>)</h4>
-                <span class="panel-meta">Click a city polygon to inspect</span>
+          <article class="exp-row" data-motion="reveal" role="listitem">
+            <span class="exp-row__node" aria-hidden="true"></span>
+            <div class="exp-row__meta">
+              <span class="exp-row__period">2024 – 2025</span>
+              <span class="exp-row__type">On-Site Operations</span>
+            </div>
+            <div class="exp-row__role">
+              <h3 class="exp-row__title">Part-Time Operations Staff</h3>
+              <span class="exp-row__org">DinoPlay</span>
+            </div>
+            <div class="exp-row__body">
+              <p class="exp-row__desc">
+                Managed daily operations for 5 children's amusement rides serving up to 200 daily visitors during peak mall hours; reconciled multi-payment transactions (Cash, QRIS, Debit, Flazz EDC) with zero financial discrepancies and maintained 100% equipment uptime.
+              </p>
+              <div class="exp-row__tags">
+                <span class="tech-tag">Operations</span>
+                <span class="tech-tag">Multi-Payment POS</span>
+                <span class="tech-tag">Zero Discrepancies</span>
               </div>
+            </div>
+          </article>
 
-              <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:1rem;align-items:center">
-                <svg id="f-choropleth" viewBox="0 0 330 330" style="width:100%;height:auto;background:var(--bg-console);border:1px solid var(--rule);border-radius:8px" role="img" aria-label="Interactive choropleth map of Jakarta's five administrative cities">
-                  <g stroke-linejoin="round">
-                    <polygon class="map-polygon" data-city="Jakarta Utara" points="30,50 60,40 140,30 190,20 240,30 300,50 310,100 260,110 220,100 160,90 110,80 70,70"/>
-                    <polygon class="map-polygon" data-city="Jakarta Barat" points="20,60 70,70 110,80 150,100 150,130 120,160 80,150 40,120"/>
-                    <polygon class="map-polygon" data-city="Jakarta Pusat" points="150,100 190,90 220,100 230,130 210,150 180,160 150,140"/>
-                    <polygon class="map-polygon" data-city="Jakarta Timur" points="190,90 260,110 310,100 300,190 290,260 240,310 210,290 200,180 180,160"/>
-                    <polygon class="map-polygon" data-city="Jakarta Selatan" points="80,150 120,160 180,160 200,180 210,290 160,300 120,280 80,220"/>
-                  </g>
-                  <g font-family="Geist, sans-serif" font-size="10.5" font-weight="600" fill="#F3F6FA" text-anchor="middle" pointer-events="none">
-                    <text x="180" y="64">Utara</text>
-                    <text x="88" y="114">Barat</text>
-                    <text x="190" y="129">Pusat</text>
-                    <text x="255" y="205">Timur</text>
-                    <text x="148" y="232">Selatan</text>
-                  </g>
+          <article class="exp-row" data-motion="reveal" role="listitem">
+            <span class="exp-row__node" aria-hidden="true"></span>
+            <div class="exp-row__meta">
+              <span class="exp-row__period">Achievement</span>
+              <span class="exp-row__type">Competitive Programming</span>
+            </div>
+            <div class="exp-row__role">
+              <h3 class="exp-row__title">Indonesia National Contest (INC)</h3>
+              <span class="exp-row__org">BINUS University Participant</span>
+            </div>
+            <div class="exp-row__body">
+              <p class="exp-row__desc">
+                Represented BINUS University in the Indonesia National Contest (INC), applying algorithmic optimization, data structures, and rapid debugging under strict national competition constraints.
+              </p>
+              <div class="exp-row__tags">
+                <span class="tech-tag">Algorithms</span>
+                <span class="tech-tag">Data Structures</span>
+                <span class="tech-tag">C / Python</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: TECHNICAL STACK (Dual Kinetic Marquee + 3-Pillar Optical Cards) -->
+    <section id="skills" class="section" aria-labelledby="skillsHeading">
+      <div class="container">
+        <header class="section-header" data-motion="reveal">
+          <span class="eyebrow">04 / Technical Stack</span>
+          <h2 id="skillsHeading" class="section-title display-heading">
+            <span class="mask-line"><span>CORE <span class="section-title__outline">CAPABILITIES.</span></span></span>
+          </h2>
+        </header>
+      </div>
+
+      <div id="skillsMarquee" class="skills-marquee" aria-hidden="true">
+        <div class="skills-marquee__row">
+          <div id="marqueeTrackA" class="skills-marquee__track">
+            <span class="skills-marquee__item">PYTHON <span class="skills-marquee__dot">·</span> SQL <span class="skills-marquee__dot">·</span> JAVASCRIPT <span class="skills-marquee__dot">·</span> DART <span class="skills-marquee__dot">·</span> FLUTTER <span class="skills-marquee__dot">·</span> CAPACITOR <span class="skills-marquee__dot">·</span> SUPABASE <span class="skills-marquee__dot">·</span> POSTGRESQL <span class="skills-marquee__dot">·</span> PENTAHO <span class="skills-marquee__dot">·</span> POWER BI <span class="skills-marquee__dot">·</span></span>
+            <span class="skills-marquee__item">PYTHON <span class="skills-marquee__dot">·</span> SQL <span class="skills-marquee__dot">·</span> JAVASCRIPT <span class="skills-marquee__dot">·</span> DART <span class="skills-marquee__dot">·</span> FLUTTER <span class="skills-marquee__dot">·</span> CAPACITOR <span class="skills-marquee__dot">·</span> SUPABASE <span class="skills-marquee__dot">·</span> POSTGRESQL <span class="skills-marquee__dot">·</span> PENTAHO <span class="skills-marquee__dot">·</span> POWER BI <span class="skills-marquee__dot">·</span></span>
+          </div>
+        </div>
+        <div class="skills-marquee__row skills-marquee__row--outline">
+          <div id="marqueeTrackB" class="skills-marquee__track">
+            <span class="skills-marquee__item">OFFLINE-FIRST · DATABASE ARCHITECTURE · STAR SCHEMA ETL · BLUETOOTH POS · FULL-STACK · DATA ENGINEERING ·&nbsp;</span>
+            <span class="skills-marquee__item">OFFLINE-FIRST · DATABASE ARCHITECTURE · STAR SCHEMA ETL · BLUETOOTH POS · FULL-STACK · DATA ENGINEERING ·&nbsp;</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="skills-grid">
+          <article class="skill-pillar" data-motion="reveal">
+            <div class="skill-pillar__head">
+              <span class="skill-pillar__num">01</span>
+              <h3 class="skill-pillar__title">Languages</h3>
+            </div>
+            <p class="skill-pillar__caption">
+              Core systems programming, relational querying, algorithmic problem-solving, and data scripting.
+            </p>
+            <div class="skill-pillar__chips" aria-label="Programming languages">
+              <span class="tech-tag">Python</span>
+              <span class="tech-tag">SQL</span>
+              <span class="tech-tag">JavaScript</span>
+              <span class="tech-tag">Dart</span>
+              <span class="tech-tag">Java</span>
+              <span class="tech-tag">C</span>
+              <span class="tech-tag">R</span>
+            </div>
+          </article>
+
+          <article class="skill-pillar" data-motion="reveal">
+            <div class="skill-pillar__head">
+              <span class="skill-pillar__num">02</span>
+              <h3 class="skill-pillar__title">Frameworks &amp; Tools</h3>
+            </div>
+            <p class="skill-pillar__caption">
+              Cross-platform offline-first apps, responsive web interfaces, cloud sync, and deployment.
+            </p>
+            <div class="skill-pillar__chips" aria-label="Frameworks and tools">
+              <span class="tech-tag">Flutter</span>
+              <span class="tech-tag">Capacitor</span>
+              <span class="tech-tag">HTML/CSS</span>
+              <span class="tech-tag">Supabase</span>
+              <span class="tech-tag">Vercel</span>
+              <span class="tech-tag">Git/GitHub</span>
+            </div>
+          </article>
+
+          <article class="skill-pillar" data-motion="reveal">
+            <div class="skill-pillar__head">
+              <span class="skill-pillar__num">03</span>
+              <h3 class="skill-pillar__title">Data &amp; Databases</h3>
+            </div>
+            <p class="skill-pillar__caption">
+              Relational schema design, local-first storage, Star Schema ETL pipelines, and BI dashboards.
+            </p>
+            <div class="skill-pillar__chips" aria-label="Databases and data tools">
+              <span class="tech-tag">SQLite</span>
+              <span class="tech-tag">PostgreSQL</span>
+              <span class="tech-tag">Pentaho</span>
+              <span class="tech-tag">Power BI</span>
+              <span class="tech-tag">Tableau</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CONTACT & INTERACTIVE RIPPLE SURFACE -->
+    <section id="contact" class="section contact-section" aria-labelledby="contactHeading">
+      <div class="container">
+        <div id="contactCard" class="contact-card" data-motion="reveal">
+          <canvas id="contactRippleCanvas" class="contact-card__canvas" aria-hidden="true"></canvas>
+
+          <div class="contact-card__content">
+            <span class="eyebrow">05 / Contact</span>
+
+            <div class="status-pill">
+              <span class="status-pill__dot" aria-hidden="true"></span>
+              <span>Seeking 1-Year Internship · Feb 2027 – Feb 2028</span>
+            </div>
+
+            <h2 id="contactHeading" class="contact-headline display-heading" data-motion="reveal">
+              <span class="mask-line"><span>LET'S WORK</span></span>
+              <span class="mask-line"><span><span class="contact-headline__accent">TOGETHER.</span></span></span>
+            </h2>
+
+            <p class="contact-copy">
+              Open for 1-Year Internship opportunities (Feb 2027 – Feb 2028) in Software Engineering, Full-Stack Development, or Data Engineering. Reach out directly or download my CV below.
+            </p>
+
+            <div class="contact-actions">
+              <a class="btn btn--primary" href="mailto:farellino.audric@binus.ac.id" data-magnetic>
+                <span>Email Me</span>
+                <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M7 7h10v10"></path>
                 </svg>
+              </a>
 
-                <div style="display:grid;gap:0.45rem">
-                  <p style="font-size:12px;color:var(--muted);margin-bottom:0.15rem">City-level predicted depths</p>
-                  <button type="button" data-city-pred="Jakarta Barat" style="display:flex;justify-content:space-between;padding:0.45rem 0.65rem;border:1px solid var(--amber);background:var(--amber-tint);border-radius:6px;font-size:12.5px">
-                    <span style="color:var(--ink);font-weight:500">Jakarta Barat</span>
-                    <span data-city-val class="mono tnum" style="color:var(--ink)">44.6 cm</span>
-                  </button>
-                  <button type="button" data-city-pred="Jakarta Timur" style="display:flex;justify-content:space-between;padding:0.45rem 0.65rem;border:1px solid var(--rule);background:var(--bg-console);border-radius:6px;font-size:12.5px">
-                    <span style="color:var(--ink);font-weight:500">Jakarta Timur</span>
-                    <span data-city-val class="mono tnum" style="color:var(--ink)">44.4 cm</span>
-                  </button>
-                  <button type="button" data-city-pred="Jakarta Utara" style="display:flex;justify-content:space-between;padding:0.45rem 0.65rem;border:1px solid var(--rule);background:var(--bg-console);border-radius:6px;font-size:12.5px">
-                    <span style="color:var(--ink);font-weight:500">Jakarta Utara</span>
-                    <span data-city-val class="mono tnum" style="color:var(--ink)">43.8 cm</span>
-                  </button>
-                  <button type="button" data-city-pred="Jakarta Pusat" style="display:flex;justify-content:space-between;padding:0.45rem 0.65rem;border:1px solid var(--rule);background:var(--bg-console);border-radius:6px;font-size:12.5px">
-                    <span style="color:var(--ink);font-weight:500">Jakarta Pusat</span>
-                    <span data-city-val class="mono tnum" style="color:var(--ink)">43.4 cm</span>
-                  </button>
-                  <button type="button" data-city-pred="Jakarta Selatan" style="display:flex;justify-content:space-between;padding:0.45rem 0.65rem;border:1px solid var(--rule);background:var(--bg-console);border-radius:6px;font-size:12.5px">
-                    <span style="color:var(--ink);font-weight:500">Jakarta Selatan</span>
-                    <span data-city-val class="mono tnum" style="color:var(--ink)">43.3 cm</span>
-                  </button>
-                </div>
-              </div>
+              <button
+                id="copyEmailBtn"
+                type="button"
+                class="btn btn--glass"
+                data-email="farellino.audric@binus.ac.id"
+                data-magnetic
+              >
+                <span id="copyEmailLabel">Copy Email</span>
+              </button>
+              <span id="copyEmailStatus" class="sr-only" aria-live="polite"></span>
+
+              <a
+                class="btn btn--glass"
+                href="https://www.linkedin.com/in/farellino-audric-b39799325/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-magnetic
+              >
+                <span>LinkedIn</span>
+                <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M7 7h10v10"></path>
+                </svg>
+              </a>
+
+              <a
+                class="btn btn--glass"
+                href="https://github.com/MarcelFarel"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-magnetic
+              >
+                <span>GitHub</span>
+                <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M7 7h10v10"></path>
+                </svg>
+              </a>
+
+              <a
+                class="btn btn--glass"
+                href="assets/CV_Farellino_Audric.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-magnetic
+              >
+                <span>Download CV</span>
+                <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M7 7h10v10"></path>
+                </svg>
+              </a>
             </div>
           </div>
-        </section>
-
-        <!-- TAB 2: Model Fit & Scatter Explorer -->
-        <section role="tabpanel" id="f-panel-fit" aria-labelledby="f-tab-fit" class="wb-panel" hidden>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem">
-            <div>
-              <h4 class="panel-title">Multiple Linear Regression fit on <span class="mono">dataset_banjirJakarta.csv</span> (n = 4,698)</h4>
-              <p style="font-size:13.5px;color:var(--muted);margin-top:0.2rem">Hover any point to inspect the historical flood event, or click a point to load that neighborhood and storm into the simulator.</p>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:0.65rem">
-              <label style="font-size:12.5px;color:var(--muted)">
-                X-axis:
-                <select id="f-scatter-axis" class="control-select" style="width:auto;display:inline-block;margin-left:0.35rem">
-                  <option value="rain">Rainfall intensity (rainFall_mm)</option>
-                  <option value="dur">Rain duration (rainDuration_minutes)</option>
-                  <option value="pred">Predicted vs. Actual (parity)</option>
-                </select>
-              </label>
-              <label style="font-size:12.5px;color:var(--muted)">
-                City:
-                <select id="f-scatter-city" class="control-select" style="width:auto;display:inline-block;margin-left:0.35rem">
-                  <option value="">All 5 Jakarta cities</option>
-                  <option value="Jakarta Barat">Jakarta Barat (1,008)</option>
-                  <option value="Jakarta Selatan">Jakarta Selatan (1,170)</option>
-                  <option value="Jakarta Timur">Jakarta Timur (1,170)</option>
-                  <option value="Jakarta Pusat">Jakarta Pusat (792)</option>
-                  <option value="Jakarta Utara">Jakarta Utara (558)</option>
-                </select>
-              </label>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <div id="f-scatter-readout" style="padding:0.55rem 0.8rem;background:var(--bg-console);border:1px solid var(--rule);border-radius:6px;font-size:13px;margin-bottom:0.85rem">
-              Hover or click any point on the scatter plot to inspect the historical record and load it into the simulator.
-            </div>
-            <svg id="f-scatter-svg" viewBox="0 0 680 320" style="width:100%;height:auto;background:var(--bg-console);border:1px solid var(--rule);border-radius:8px" role="img" aria-label="Scatter plot of Jakarta flood records and linear regression line"></svg>
-            <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-family:var(--font-mono);font-size:12px;color:var(--muted)">
-              <span>Fitted equation: waterLevel_cm = 12.6639 + 0.1471 × rainFall_mm + 0.1380 × rainDuration_minutes</span>
-              <span style="color:var(--amber)">R² = 0.5110 • Mean = 41.60 cm</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 3: Data Cleaning & Code (Main.py) -->
-        <section role="tabpanel" id="f-panel-code" aria-labelledby="f-tab-code" class="wb-panel" hidden>
-          <div style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-            <div class="panel-card">
-              <h4 class="panel-title">Data cleaning &amp; feature engineering</h4>
-              <p style="margin-top:0.5rem;font-size:14px;color:var(--muted)">
-                Processed raw Indonesian government flood records (<span class="art">dataset_banjirJakarta.csv</span>). Removed hundreds of recording anomalies in the precipitation variable, standardized administrative strings (<span class="art">kota_administrasi</span>, <span class="art">kecamatan</span>, <span class="art">kelurahan</span>, <span class="art">rw</span>), and engineered the target <span class="art">waterLevel_cm</span> feature by averaging minimum and maximum recorded flood depths.
-              </p>
-<pre class="code-block" style="margin-top:0.85rem"><span class="c"># Target feature engineered in Main.py</span>
-df['waterLevel_cm'] = (
-    df['ketinggian_air_min_cm'] + df['ketinggian_air_max_cm']
-) / 2
-
-<span class="c"># Strip whitespace on administrative strings</span>
-df.columns = df.columns.str.strip()
-df['kota_administrasi'] = df['kota_administrasi'].str.strip()</pre>
-            </div>
-
-            <div class="panel-card">
-              <h4 class="panel-title">Regression &amp; RW zone weighting (<span class="mono">Main.py</span>)</h4>
-              <p style="margin-top:0.5rem;font-size:14px;color:var(--muted)">
-                Fits <span class="art">LinearRegression</span> on rainfall intensity and duration, then weights the base prediction by the ratio of the selected RW's historical mean flood depth to the Jakarta-wide mean, clamped between <span class="art">0.8</span> and <span class="art">1.5</span>.
-              </p>
-<pre class="code-block" style="margin-top:0.85rem">X = df[['rainFall_mm', 'rainDuration_minutes']]
-y = df['waterLevel_cm']
-model = LinearRegression()
-model.fit(X, y)
-
-pred_base = max(0, model.predict([[rain, dur]])[0])
-avg_jakarta = df['waterLevel_cm'].mean()
-factor_rw = (avg_flood_rw / avg_jakarta) <span class="k">if</span> avg_jakarta &gt; 0 <span class="k">else</span> 1.0
-factor_rw = max(0.8, min(factor_rw, 1.5))
-final_pred_rw = pred_base * factor_rw</pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 4: Streamlit Screenshot -->
-        <section role="tabpanel" id="f-panel-shot" aria-labelledby="f-tab-shot" class="wb-panel" hidden>
-          <figure class="shot-figure">
-            <img src="assets/img/streamlit-flood-app.svg" alt="Streamlit interface of JakartaFloodPredict AI showing sidebar dropdowns, 42.8 cm prediction in Cengkareng Barat, STATUS WASPADA banner, and Jakarta Barat risk map" width="1280" height="740" loading="lazy" data-lightbox-src="assets/img/streamlit-flood-app.svg" data-lightbox-caption="Streamlit application layout (Main.py) for Cengkareng Barat, West Jakarta at 100 mm rainfall and 120 minutes duration">
-            <figcaption class="shot-caption">
-              <span>Streamlit application layout (<span class="mono">Main.py</span>) for Cengkareng Barat, West Jakarta at 100 mm rainfall and 120 minutes duration</span>
-              <span class="mono">Predicted: 42.8 cm (Click to zoom)</span>
-            </figcaption>
-          </figure>
-        </section>
-      </article>
-
-      <!-- =====================================================================
-           PROJECT 3: CRYPITO (EMERALD THEME)
-           ===================================================================== -->
-      <article id="project-crypito" class="project-card project-card-ok" data-reveal="up" aria-labelledby="p3-heading">
-        <header class="project-header">
-          <div>
-            <span class="badge badge-ok">Project 03 // Frontend Engineering &amp; HCI</span>
-            <h3 id="p3-heading" class="project-title" style="margin-top:0.65rem">cryPito</h3>
-            <p class="project-subtitle">Cryptocurrency Market Dashboard Prototype</p>
-            <p class="project-summary">
-              Designed and coded an interactive cryptocurrency tracking interface from scratch, translating Figma wireframes into responsive HTML, CSS, and vanilla JavaScript.
-            </p>
-          </div>
-
-          <dl class="meta-table">
-            <div class="meta-row"><dt>Role</dt><dd>Individual Project (HCI Course)</dd></div>
-            <div class="meta-row"><dt>Year</dt><dd class="tnum">2025</dd></div>
-            <div class="meta-row"><dt>Stack</dt><dd><span class="art">HTML5</span><span class="art">CSS3</span><span class="art">JavaScript</span><span class="art">Figma</span></dd></div>
-            <div class="meta-row"><dt>Pages</dt><dd><span class="art">home</span><span class="art">Cryptocurrency</span><span class="art">Benefits</span><span class="art">Learn_more</span><span class="art">Register</span></dd></div>
-          </dl>
-        </header>
-
-        <!-- Workbench Tabs -->
-        <div role="tablist" aria-label="cryPito workbench" class="workbench-tabs">
-          <button type="button" role="tab" id="c-tab-live" aria-controls="c-panel-live" aria-selected="true" class="wb-tab">
-            Live Interactive Prototype <span class="art">5 pages</span>
-          </button>
-          <button type="button" role="tab" id="c-tab-arch" aria-controls="c-panel-arch" aria-selected="false" tabindex="-1" class="wb-tab">
-            Interface Architecture &amp; Validator <span class="art">Register.js</span>
-          </button>
-          <button type="button" role="tab" id="c-tab-hci" aria-controls="c-panel-hci" aria-selected="false" tabindex="-1" class="wb-tab">
-            Human-Centric Hierarchy
-          </button>
-        </div>
-
-        <!-- TAB 1: Live Interactive Embed -->
-        <section role="tabpanel" id="c-panel-live" aria-labelledby="c-tab-live" class="wb-panel">
-          <div class="browser-frame browser-desktop-embed">
-            <div class="browser-chrome">
-              <div class="browser-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div id="crypito-url" class="browser-url">crypito.app/HTML/home.html</div>
-              <div style="display:flex;align-items:center;gap:0.4rem">
-                <button type="button" class="page-pill" data-crypito-width="100%" aria-pressed="true">Desktop 100%</button>
-                <button type="button" class="page-pill" data-crypito-width="768px" aria-pressed="false">Tablet 768px</button>
-                <a id="crypito-open-new" href="assets/crypito/HTML/home.html" target="_blank" rel="noopener noreferrer" class="btn btn-amber btn-sm">Open in new tab</a>
-              </div>
-            </div>
-
-            <div class="browser-page-tabs" role="group" aria-label="Switch cryPito page">
-              <span style="font-size:12px;color:var(--muted);align-self:center;margin-right:0.35rem">Jump to page:</span>
-              <button type="button" class="page-pill" data-crypito-page="home.html" aria-pressed="true">1. Home</button>
-              <button type="button" class="page-pill" data-crypito-page="Cryptocurrency.html" aria-pressed="false">2. Cryptocurrencies (Live Search)</button>
-              <button type="button" class="page-pill" data-crypito-page="Benefits.html" aria-pressed="false">3. Benefits</button>
-              <button type="button" class="page-pill" data-crypito-page="Learn_more.html" aria-pressed="false">4. Learn More (FAQ)</button>
-              <button type="button" class="page-pill" data-crypito-page="Register.html" aria-pressed="false">5. Sign Up (Form Validator)</button>
-            </div>
-
-            <div id="crypito-viewport" class="browser-viewport">
-              <iframe id="crypito-iframe" src="assets/crypito/HTML/home.html" title="cryPito interactive prototype" class="browser-iframe" loading="lazy"></iframe>
-            </div>
-          </div>
-
-          <div class="browser-mobile-fallback panel-card">
-            <h4 class="panel-title">Launch live cryPito prototype</h4>
-            <p style="margin-top:0.35rem;font-size:13.5px;color:var(--muted)">On mobile screens, open any of the 5 prototype pages in a full-screen tab to test the layout, coin search, and registration validator:</p>
-            <div style="margin-top:0.85rem;display:grid;gap:0.5rem">
-              <a href="assets/crypito/HTML/home.html" target="_blank" rel="noopener noreferrer" class="btn btn-amber" style="justify-content:space-between"><span>1. Home (Hero &amp; Top Performing Assets)</span><span class="mono">home.html</span></a>
-              <a href="assets/crypito/HTML/Cryptocurrency.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:space-between"><span>2. Cryptocurrencies (Market Table &amp; Search)</span><span class="mono">Cryptocurrency.html</span></a>
-              <a href="assets/crypito/HTML/Register.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:space-between"><span>3. Sign Up (JS Form Validator)</span><span class="mono">Register.html</span></a>
-              <a href="assets/crypito/HTML/Benefits.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:space-between"><span>4. Benefits</span><span class="mono">Benefits.html</span></a>
-              <a href="assets/crypito/HTML/Learn_more.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:space-between"><span>5. Learn More (Beginner Guide &amp; FAQ)</span><span class="mono">Learn_more.html</span></a>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 2: Interface Architecture & Validator -->
-        <section role="tabpanel" id="c-panel-arch" aria-labelledby="c-tab-arch" class="wb-panel" hidden>
-          <div style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-            <div class="panel-card">
-              <h4 class="panel-title">Interface architecture</h4>
-              <p style="margin-top:0.5rem;font-size:14px;color:var(--muted)">
-                Translated high-contrast Figma layouts into semantic HTML5, custom CSS3, and interactive JavaScript without relying on heavy UI frameworks. Each view (<span class="art">home.html</span>, <span class="art">Cryptocurrency.html</span>, <span class="art">Benefits.html</span>, <span class="art">Learn_more.html</span>, <span class="art">Register.html</span>) pairs with a dedicated stylesheet and gracefully degrades asset icons to Unicode currency symbols (<span class="art">₿</span>, <span class="art">Ξ</span>, <span class="art">₳</span>, <span class="art">◎</span>) if an image fails to load.
-              </p>
-            </div>
-
-            <div class="panel-card">
-              <h4 class="panel-title">Client-side validation rules (<span class="mono">Register.js</span>)</h4>
-<pre class="code-block" style="margin-top:0.55rem">const validator = {
-  rules: {
-    username: v =&gt; !v.trim() ? 'Username required' :
-                   v.length &lt; 3 ? 'Min 3 characters' :
-                   v.length &gt; 20 ? 'Max 20 characters' : null,
-    email: v =&gt; !v.trim() ? 'Email required' :
-                !v.includes('@') || !v.split('@')[1]?.includes('.')
-                ? 'Invalid email' : null,
-    phone: v =&gt; {
-      const digits = v.replace(/\D/g, '');
-      return !digits ? 'Phone required' :
-             digits.length &lt; 8 ? 'Min 8 digits' :
-             digits.length &gt; 15 ? 'Max 15 digits' : null;
-    },
-    password: v =&gt; !v ? 'Password required' :
-                   v.length &lt; 8 ? 'Min 8 characters' :
-                   !/[A-Z]/.test(v) ? 'Need uppercase' :
-                   !/[a-z]/.test(v) ? 'Need lowercase' :
-                   !/\d/.test(v) ? 'Need number' : null
-  }
-};</pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 3: Human-Centric Hierarchy -->
-        <section role="tabpanel" id="c-panel-hci" aria-labelledby="c-tab-hci" class="wb-panel" hidden>
-          <p style="max-width:66ch;color:var(--muted);margin-bottom:1rem">
-            Structured dense financial numbers, asset tables, and navigation flows to reduce visual fatigue and keep primary actions clear for first-time crypto users.
-          </p>
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Interface problem</th>
-                  <th>Design response in cryPito</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="font-weight:600;color:var(--ink)">Dense financial numbers</td>
-                  <td style="white-space:normal">Separated the top 4 spotlight assets (USD price + 24h change badge) from the full IDR buy/sell market table so newcomers scan headline movers first.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight:600;color:var(--ink)">Asset discovery</td>
-                  <td style="white-space:normal">Added instant client-side filtering on the market table so users can filter by ticker symbol or asset name as they type.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight:600;color:var(--ink)">Onboarding friction</td>
-                  <td style="white-space:normal">Built field-level blur and input validation in <span class="mono">Register.js</span> with immediate inline feedback and automatic phone-number sanitization.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </article>
-    </section>
-
-    <!-- ==================== SECTION 3: ANIMATED VERTICAL EXPERIENCE TIMELINE ==================== -->
-    <section id="experience" class="section-block" aria-labelledby="exp-title">
-      <div class="section-intro" data-reveal="up">
-        <div>
-          <span class="badge badge-ok" style="margin-bottom:0.5rem">Leadership, Operations &amp; Education</span>
-          <h2 id="exp-title" class="section-title">Operational &amp; academic journey</h2>
-        </div>
-        <p class="section-sub">Scroll up or down to trace my operational roles, student leadership milestones, and Computer Science track at BINUS University.</p>
-      </div>
-
-      <div class="timeline-list">
-        <article class="timeline-card" data-reveal="left">
-          <span class="timeline-dot" aria-hidden="true"></span>
-          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.5rem">
-            <h3 style="font-size:1.15rem;font-weight:700;color:var(--ink)">KMBD (Student Organization at BINUS University)</h3>
-            <span class="badge badge-amber">2024 to 2025</span>
-          </div>
-          <p class="mono" style="font-size:12.5px;color:var(--amber);margin-top:0.2rem">Event Division &amp; Scriptwriter (Malam Keakraban 2025) • Public Relations &amp; Entrepreneurship Officer</p>
-          <p style="margin-top:0.55rem;font-size:14.5px;color:var(--muted)">
-            Coordinated rundown execution across 5 committee divisions for a two-day onboarding event with 100 participants. Authored the complete master script and managed real-time stage transitions, resulting in zero schedule delays.
-          </p>
-        </article>
-
-        <article class="timeline-card" data-reveal="right" style="--reveal-delay:80ms">
-          <span class="timeline-dot" style="background:var(--cyan);box-shadow:0 0 12px var(--cyan)" aria-hidden="true"></span>
-          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.5rem">
-            <h3 style="font-size:1.15rem;font-weight:700;color:var(--ink)">DV Teach Student Event</h3>
-            <span class="badge badge-cyan">Oct 2025 to Nov 2025</span>
-          </div>
-          <p class="mono" style="font-size:12.5px;color:var(--cyan);margin-top:0.2rem">Event Treasurer</p>
-          <p style="margin-top:0.55rem;font-size:14.5px;color:var(--muted)">
-            Managed budget allocation, transaction tracking, and financial reporting for committee operations across a total budget of IDR 3,000,000 and 15 committee members with zero discrepancies.
-          </p>
-        </article>
-
-        <article class="timeline-card" data-reveal="left" style="--reveal-delay:120ms">
-          <span class="timeline-dot" style="background:var(--ok);box-shadow:0 0 12px var(--ok)" aria-hidden="true"></span>
-          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.5rem">
-            <h3 style="font-size:1.15rem;font-weight:700;color:var(--ink)">Dino Play</h3>
-            <span class="badge badge-ok">2024 to 2025</span>
-          </div>
-          <p class="mono" style="font-size:12.5px;color:var(--ok);margin-top:0.2rem">Part-Time Operations Staff</p>
-          <p style="margin-top:0.55rem;font-size:14.5px;color:var(--muted)">
-            Managed daily operations of 5 amusement rides in a high-traffic mall environment, serving an average of 50 visitors per day and peak loads up to 200 customers while handling transaction tracking, safety protocols, and machine troubleshooting with a 3-person shift team.
-          </p>
-        </article>
-
-        <article class="timeline-card" data-reveal="right" style="--reveal-delay:160ms">
-          <span class="timeline-dot" aria-hidden="true"></span>
-          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.5rem">
-            <h3 style="font-size:1.15rem;font-weight:700;color:var(--ink)">BINUS University</h3>
-            <span class="badge badge-amber">2024 to 2028 (Expected)</span>
-          </div>
-          <p class="mono" style="font-size:12.5px;color:var(--amber);margin-top:0.2rem">Bachelor of Computer Science (Database Technology Streaming)</p>
-          <p style="margin-top:0.55rem;font-size:14.5px;color:var(--muted)">
-            Current GPA: <strong class="mono" style="color:var(--ink)">3.10 / 4.00</strong>. Competitive programming participant in the <strong style="color:var(--ink)">Indonesia National Contest (INC)</strong>. Former Chairperson of HIKADACITA (2023 to 2024), leading 21 members across weekly operations and three major outdoor events.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 4: CONTACT ==================== -->
-    <section id="contact" class="section-block" style="border-bottom:0;padding-bottom:5.5rem" aria-labelledby="contact-title">
-      <div class="section-intro" data-reveal="up">
-        <div>
-          <span class="badge badge-amber" style="margin-bottom:0.5rem">Direct Channels</span>
-          <h2 id="contact-title" class="section-title">Let's build reliable data systems</h2>
-        </div>
-        <p class="section-sub">Email is the fastest way to reach me. Phone and WhatsApp are open for 1-year internship interview scheduling.</p>
-      </div>
-
-      <div data-reveal="scale" style="border:1px solid var(--rule-strong);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1px;background:var(--rule)">
-        <div style="background:var(--bg-panel);padding:1.35rem 1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
-          <div>
-            <p style="font-size:12px;color:var(--muted)">Email</p>
-            <a id="email-value" href="mailto:farellino.audric@binus.ac.id" class="mono text-link" style="font-size:14px">farellino.audric@binus.ac.id</a>
-          </div>
-          <button type="button" id="copy-email" data-copy="farellino.audric@binus.ac.id" class="btn btn-amber btn-sm">
-            <span data-copy-label>Copy Email</span>
-          </button>
-        </div>
-
-        <div style="background:var(--bg-panel);padding:1.35rem 1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
-          <div>
-            <p style="font-size:12px;color:var(--muted)">Phone / WhatsApp</p>
-            <a href="tel:+6281219991680" class="mono text-link tnum" style="font-size:14px">+62 812-1999-1680</a>
-            <span class="mono tnum" style="font-size:12px;color:var(--muted)"> (081219991680)</span>
-          </div>
-          <a href="https://wa.me/6281219991680" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Open WhatsApp</a>
-        </div>
-
-        <div style="background:var(--bg-panel);padding:1.35rem 1.5rem">
-          <p style="font-size:12px;color:var(--muted)">LinkedIn</p>
-          <a href="https://www.linkedin.com/in/farellino-audric-b39799325" target="_blank" rel="noopener noreferrer" class="mono text-link" style="font-size:13.5px">linkedin.com/in/farellino-audric</a>
-        </div>
-
-        <div style="background:var(--bg-panel);padding:1.35rem 1.5rem">
-          <p style="font-size:12px;color:var(--muted)">GitHub</p>
-          <a href="https://github.com/MarcelFarel" target="_blank" rel="noopener noreferrer" class="mono text-link" style="font-size:13.5px">github.com/MarcelFarel</a>
-        </div>
-
-        <div style="background:var(--bg-panel);padding:1.35rem 1.5rem">
-          <p style="font-size:12px;color:var(--muted)">Instagram &amp; Location</p>
-          <p style="font-size:13.5px;color:var(--ink)"><a href="https://www.instagram.com/marcel.farel" target="_blank" rel="noopener noreferrer" class="mono text-link">@marcel.farel</a> • Jakarta / Tangerang, Indonesia</p>
-        </div>
-
-        <div id="cv-download" style="background:var(--bg-panel);padding:1.35rem 1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
-          <div>
-            <p style="font-size:12px;color:var(--muted)">Curriculum Vitae</p>
-            <span class="mono" style="font-size:13.5px;color:var(--ink)">Farellino Audric_CV.pdf</span>
-          </div>
-          <a href="Farellino%20Audric_CV.pdf" download="Farellino Audric_CV.pdf" class="btn btn-amber btn-sm">Download CV (PDF)</a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== FULL-SCREEN IMAGE LIGHTBOX MODAL ==================== -->
-  <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
-    <div class="lightbox-box">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1.15rem;border-bottom:1px solid var(--rule);background:var(--bg-raised)">
-        <span id="lightbox-caption" class="mono" style="font-size:12.5px;color:var(--ink)">Architecture Diagram Preview</span>
-        <button type="button" id="lightbox-close" class="btn btn-ghost btn-sm">Close (Esc)</button>
-      </div>
-      <img id="lightbox-img" src="assets/img/powerbi-dashboard-canvas.svg" alt="Expanded architecture diagram">
-    </div>
-  </div>
-
-  <!-- ==================== CTRL+K QUICK COMMAND PALETTE MODAL ==================== -->
-  <div id="cmd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cmd-title" hidden>
-    <div class="cmd-box">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1rem;border-bottom:1px solid var(--rule);background:var(--bg-raised)">
-        <span id="cmd-title" class="mono" style="font-size:12.5px;font-weight:600;color:var(--amber)">QUICK JUMP // COMMAND PALETTE</span>
-        <button type="button" id="cmd-close" class="preset-chip" style="padding:0.2rem 0.5rem;font-size:11px">Esc</button>
-      </div>
-      <div>
-        <button type="button" class="cmd-item" data-cmd-action="grocery-bi">
-          <span>1. Grocery Basket Analysis: Interactive BI Dashboard</span>
-          <span class="art">1,000 rows</span>
-        </button>
-        <button type="button" class="cmd-item" data-cmd-action="grocery-sql">
-          <span>2. Grocery Basket Analysis: In-Browser SQL Console</span>
-          <span class="art">sql.js</span>
-        </button>
-        <button type="button" class="cmd-item" data-cmd-action="flood-sim">
-          <span>3. JakartaFloodPredict AI: RW Weather Risk Simulator</span>
-          <span class="art">LinearRegression</span>
-        </button>
-        <button type="button" class="cmd-item" data-cmd-action="flood-scatter">
-          <span>4. JakartaFloodPredict AI: 350-Point OLS Scatter Plot</span>
-          <span class="art">R² = 0.5110</span>
-        </button>
-        <button type="button" class="cmd-item" data-cmd-action="crypito-live">
-          <span>5. cryPito: Live 5-Page Embedded Browser Prototype</span>
-          <span class="art">iframe</span>
-        </button>
-        <button type="button" class="cmd-item" data-cmd-action="copy-email">
-          <span>6. Copy Email Address (farellino.audric@binus.ac.id)</span>
-          <span class="art">Clipboard</span>
-        </button>
-        <a href="Farellino%20Audric_CV.pdf" download="Farellino Audric_CV.pdf" class="cmd-item" style="border-bottom:0">
-          <span>7. Download Curriculum Vitae (Farellino Audric_CV.pdf)</span>
-          <span class="art">PDF</span>
-        </a>
+  <!-- INTERACTIVE PHYSICS FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-playground-wrap">
+      <div id="footerPlayground" class="footer-playground" aria-label="Interactive physics stack playground">
+        <span class="footer-playground__hint" aria-hidden="true">GRAB &amp; THROW THE STACK</span>
+        <button id="footerShakeBtn" class="footer-playground__shake" type="button" aria-label="Toss physics blocks">Shake ↻</button>
       </div>
     </div>
-  </div>
 
-  <footer style="border-top:1px solid var(--rule)">
-    <div class="shell" style="padding:1.25rem 2rem 5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;font-size:13px;color:var(--muted)">
-      <span style="color:var(--ink);font-weight:600">Farellino Audric</span>
-      <span class="mono">Computer Science (Database Technology) • BINUS University • 2026</span>
+    <div class="container site-footer__inner">
+      <span>© 2026 Farellino Audric · Computer Science (Database Technology), BINUS University</span>
+      <a class="footer-top-link" href="#heroStage">Back to top ↑</a>
     </div>
   </footer>
 
-  <p id="copy-status" class="sr-only" aria-live="polite"></p>
+  <!-- Water-Ripple Transition Ring -->
+  <div id="modalRippleRing" class="ripple-ring" aria-hidden="true"></div>
 
-  <!-- Data & Interactive Workbench Scripts (works on both https:// and file://) -->
-  <script src="assets/data/grocery.js"></script>
-  <script src="assets/data/flood.js"></script>
-  <script src="assets/js/main.js"></script>
-  <script src="assets/js/grocery.js"></script>
-  <script src="assets/js/flood.js"></script>
+  <!-- Native Top-Layer Project Detail Modal -->
+  <dialog id="projectModal" class="project-modal" closedby="any" aria-labelledby="pmTitle">
+    <div class="pm-shell">
+      <button id="pmClose" class="pm-close" type="button" aria-label="Close project details">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+
+      <div class="pm-left">
+        <div id="pmVisual" class="pm-visual"></div>
+        <div id="pmMetrics" class="pm-metrics"></div>
+        <div class="pm-block">
+          <span class="pm-block__label">Problem &amp; Constraints</span>
+          <p id="pmProblem"></p>
+        </div>
+        <div class="pm-block">
+          <span class="pm-block__label">System Architecture</span>
+          <p id="pmArchitecture"></p>
+        </div>
+      </div>
+
+      <div class="pm-right">
+        <div class="pm-meta-row">
+          <span id="pmBadge" class="pm-badge"></span>
+          <span id="pmCategory" class="pm-category"></span>
+        </div>
+
+        <h2 id="pmTitle" class="pm-title"></h2>
+        <p id="pmSummary" class="pm-summary"></p>
+
+        <ul id="pmHighlights" class="pm-highlights"></ul>
+
+        <div id="pmStack" class="pm-stack" aria-label="Technology stack"></div>
+
+        <div class="pm-footer">
+          <a
+            id="pmGithub"
+            class="btn btn--primary btn--sm"
+            href="https://github.com/MarcelFarel"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>View on GitHub</span>
+            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10"></path>
+            </svg>
+          </a>
+
+          <div class="pm-nav" aria-label="Navigate projects">
+            <button id="pmPrev" class="pm-nav__btn" type="button" aria-label="Previous project">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <span id="pmCounter" class="pm-nav__counter">01 / 04</span>
+            <button id="pmNext" class="pm-nav__btn" type="button" aria-label="Next project">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js?v=phys2"></script>
 </body>
 </html>
