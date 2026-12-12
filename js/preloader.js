@@ -228,7 +228,7 @@ export function initPreloader({ frameUrls = [], sharedFrames = null, onReveal = 
     const sweep1Y = cy + Math.cos(t * 0.85) * baseR * 0.32 + ptr.y * 16;
     const caustic1 = ctx.createRadialGradient(sweep1X, sweep1Y, 2, sweep1X, sweep1Y, baseR * 0.85);
     caustic1.addColorStop(0, dark ? 'rgba(140, 220, 255, 0.30)' : 'rgba(56, 189, 248, 0.28)');
-    caustic1.addColorStop(0.5, dark ? 'rgba(99, 102, 241, 0.14)' : 'rgba(27, 95, 214, 0.10)');
+    caustic1.addColorStop(0.5, dark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(27, 95, 214, 0.10)');
     caustic1.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = caustic1;
     ctx.fillRect(cx - baseR - 12, cy - baseR - 12, (baseR + 12) * 2, (baseR + 12) * 2);
@@ -282,7 +282,7 @@ export function initPreloader({ frameUrls = [], sharedFrames = null, onReveal = 
 
     ctx.save();
     ctx.translate(1.3, 1.1);
-    ctx.strokeStyle = dark ? 'rgba(129, 140, 248, 0.45)' : 'rgba(27, 95, 214, 0.38)';
+    ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.42)' : 'rgba(27, 95, 214, 0.38)';
     ctx.lineWidth = 1.5;
     ctx.stroke(glassPath);
     ctx.restore();

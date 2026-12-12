@@ -132,7 +132,7 @@ html.is-preloading .hero-canvas {
   paint-order: stroke fill;
 }
 
-/* Revealed on Scroll (Genie Choreography: fades & unblurs crisply by mid-scroll) */
+/* Revealed on Scroll (Genie Choreography: fades & rises cleanly on GPU compositor) */
 .hero-reveal {
   --reveal: clamp(0, calc((var(--hero-progress) - 0.08) * 2.5), 1);
   display: flex;
@@ -141,9 +141,8 @@ html.is-preloading .hero-canvas {
   gap: 18px;
   opacity: var(--reveal);
   transform: translate3d(0, calc((1 - var(--reveal)) * 18px), 0);
-  filter: blur(calc((1 - var(--reveal)) * 8px));
   pointer-events: none;
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform;
 }
 
 .hero-stage.is-revealed .hero-reveal {
@@ -209,7 +208,6 @@ html.is-preloading .hero-canvas {
   .hero-reveal {
     opacity: 1;
     transform: none;
-    filter: none;
     pointer-events: auto;
   }
 }
@@ -353,7 +351,18 @@ html.is-preloading .hero-canvas {
 .work-header__left {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.work-header__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-primary);
 }
 
 .work-header__meta {
@@ -736,24 +745,8 @@ html.is-preloading .hero-canvas {
 }
 
 /* ==========================================================================
-   Shared Editorial Section Headers & Staggered Expressive Reveals (Sec 4–6)
+   Shared Editorial Section Headers & Crisp Line Reveals (Sec 4–6)
    ========================================================================== */
-
-[data-motion="reveal"] {
-  opacity: 0;
-  transform: translate3d(0, 34px, 0);
-  filter: blur(8px);
-  transition:
-    opacity 0.72s var(--ease-optical) var(--reveal-delay, 0ms),
-    transform 0.78s var(--ease-optical) var(--reveal-delay, 0ms),
-    filter 0.72s var(--ease-optical) var(--reveal-delay, 0ms);
-}
-
-[data-motion="reveal"].is-inview {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  filter: blur(0);
-}
 
 .mask-line {
   display: block;
@@ -988,135 +981,40 @@ html.is-preloading .hero-canvas {
 }
 
 /* --------------------------------------------------------------------------
-   SECTION 5: TECHNICAL CAPABILITIES (Dual Kinetic Marquee + 3-Pillar Cards)
+   SECTION 5: TECHNICAL STACK (3 Clean Stack Pillars)
    -------------------------------------------------------------------------- */
-
-.skills-marquee {
-  width: 100%;
-  overflow: hidden;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  margin-bottom: clamp(34px, 5vh, 52px);
-  background: color-mix(in srgb, var(--surface) 45%, transparent);
-}
-
-.skills-marquee__row {
-  padding-block: clamp(12px, 1.8vw, 18px);
-  overflow: hidden;
-}
-
-.skills-marquee__row + .skills-marquee__row {
-  border-top: 1px solid var(--border);
-}
-
-.skills-marquee__track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.skills-marquee__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
-  white-space: nowrap;
-  font-family: var(--font-display);
-  font-size: clamp(34px, 4.4vw, 66px);
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: 0.015em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-}
-
-.skills-marquee__dot {
-  color: var(--accent);
-}
-
-.skills-marquee__row--outline .skills-marquee__item {
-  color: transparent;
-  -webkit-text-stroke: clamp(1px, 0.12vw, 1.7px) var(--text-secondary);
-}
 
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(18px, 2.4vw, 28px);
-  perspective: 900px;
 }
 
 .skill-pillar {
   position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   padding: clamp(24px, 3vw, 34px);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
-  transform-style: preserve-3d;
-  --mx: 50%;
-  --my: 50%;
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
   transition:
-    opacity 0.72s var(--ease-optical) var(--reveal-delay, 0ms),
-    transform 0.72s var(--ease-optical) var(--reveal-delay, 0ms),
-    filter 0.72s var(--ease-optical) var(--reveal-delay, 0ms),
-    border-color 0.28s var(--ease-smooth),
-    box-shadow 0.3s var(--ease-smooth);
-}
-
-.skill-pillar.is-inview {
-  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-}
-
-.skill-pillar.is-inview:hover {
-  transition:
-    opacity 0.72s var(--ease-optical) 0ms,
-    transform 0.14s ease-out 0ms,
-    filter 0.72s var(--ease-optical) 0ms,
-    border-color 0.28s var(--ease-smooth),
-    box-shadow 0.3s var(--ease-smooth);
-}
-
-.skill-pillar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    320px circle at var(--mx) var(--my),
-    color-mix(in srgb, var(--accent) 18%, transparent),
-    transparent 65%
-  );
-  transition: opacity 0.32s var(--ease-smooth);
-}
-
-.skill-pillar:hover::before {
-  opacity: 1;
+    transform 0.25s var(--ease-optical),
+    border-color 0.25s var(--ease-smooth),
+    box-shadow 0.28s var(--ease-smooth);
 }
 
 .skill-pillar:hover {
-  border-color: var(--accent);
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow);
 }
 
 .skill-pillar__head {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: baseline;
   gap: 12px;
-}
-
-.skill-pillar__num {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--accent);
 }
 
 .skill-pillar__title {
@@ -1131,8 +1029,6 @@ html.is-preloading .hero-canvas {
 }
 
 .skill-pillar__caption {
-  position: relative;
-  z-index: 1;
   margin: 0;
   font-size: 14.5px;
   line-height: 1.55;
@@ -1140,8 +1036,6 @@ html.is-preloading .hero-canvas {
 }
 
 .skill-pillar__chips {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1150,18 +1044,7 @@ html.is-preloading .hero-canvas {
 }
 
 .skill-pillar__chips .tech-tag {
-  opacity: 0;
-  transform: translate3d(0, 12px, 0) scale(0.94);
-  transition:
-    opacity 0.45s var(--ease-optical) var(--chip-delay, 0ms),
-    transform 0.45s var(--ease-optical) var(--chip-delay, 0ms),
-    border-color 0.22s ease,
-    color 0.22s ease;
-}
-
-.skill-pillar.is-inview .skill-pillar__chips .tech-tag {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transition: border-color 0.22s ease, color 0.22s ease;
 }
 
 .skill-pillar__chips .tech-tag:hover {
@@ -1176,7 +1059,7 @@ html.is-preloading .hero-canvas {
 }
 
 /* --------------------------------------------------------------------------
-   SECTION 6: CONTACT & INTERACTIVE RIPPLE SURFACE + PHYSICS FOOTER
+   SECTION 6: CONTACT & PHYSICS FOOTER
    -------------------------------------------------------------------------- */
 
 .contact-section {
@@ -1190,21 +1073,10 @@ html.is-preloading .hero-canvas {
   border: 1px solid var(--border-strong);
   background: var(--surface);
   padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 68px);
-  isolation: isolate;
-}
-
-.contact-card__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
 }
 
 .contact-card__content {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1235,16 +1107,6 @@ html.is-preloading .hero-canvas {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 6px;
-}
-
-.contact-actions [data-magnetic] {
-  will-change: transform;
-  transition:
-    transform 0.34s var(--ease-optical),
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease,
-    box-shadow 0.25s ease;
 }
 
 .site-footer {
@@ -1462,12 +1324,9 @@ html.is-preloading .hero-canvas {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-motion="reveal"],
-  .mask-line > span,
-  .skill-pillar__chips .tech-tag {
+  .mask-line > span {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
     transition: none !important;
   }
 }

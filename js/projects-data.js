@@ -31,8 +31,9 @@ export const PROJECTS = [
       { label: 'Hardware', value: 'BT Thermal POS' },
     ],
     stack: ['Vanilla JS', 'Capacitor 6', 'Supabase', 'Vercel'],
+    repoLabel: 'Private Production Repo',
     links: {
-      github: 'https://github.com/MarcelFarel',
+      github: null,
       live: null,
     },
     image: 'assets/projects/kasir-dinoplay.jpg',
@@ -66,8 +67,9 @@ export const PROJECTS = [
       { label: 'Intelligence', value: 'OpenRouter AI' },
     ],
     stack: ['Flutter', 'SQLite', 'Supabase', 'OpenRouter AI'],
+    repoLabel: 'View on GitHub',
     links: {
-      github: 'https://github.com/MarcelFarel',
+      github: 'https://github.com/MarcelFarel/audric-tracker',
       live: null,
     },
     image: 'assets/projects/audric-tracker.jpg',
@@ -101,6 +103,7 @@ export const PROJECTS = [
       { label: 'Validation', value: '6-Rule JS Engine' },
     ],
     stack: ['HTML5', 'CSS3', 'Vanilla JS', 'GitHub'],
+    repoLabel: 'View on GitHub',
     links: {
       github: 'https://github.com/MarcelFarel/cryPIto-Project-Web-Project-',
       live: null,
@@ -136,6 +139,7 @@ export const PROJECTS = [
       { label: 'Transactions', value: '1,000 OLAP' },
     ],
     stack: ['SQL', 'Pentaho', 'Power BI', 'Python'],
+    repoLabel: 'View GitHub Profile',
     links: {
       github: 'https://github.com/MarcelFarel',
       live: null,

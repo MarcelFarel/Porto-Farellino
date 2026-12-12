@@ -6,11 +6,10 @@
  */
 
 import { initTheme, getResolvedTheme } from './theme.js';
-import { createDropletHero } from './webgl-droplet.js?v=perf1';
-import { initWorkStage } from './work-stage.js?v=proj4';
-import { createContactRipple } from './ripple-contact.js?v=motion1';
-import { initPreloader } from './preloader.js?v=perf2';
-import { initMotionSections } from './motion-sections.js?v=phys2';
+import { createDropletHero } from './webgl-droplet.js?v=clean2';
+import { initWorkStage } from './work-stage.js?v=clean1';
+import { initPreloader } from './preloader.js?v=clean1';
+import { initMotionSections } from './motion-sections.js?v=clean1';
 
 function initHeroScrollStage(droplet) {
   const heroStage = document.getElementById('heroStage');
@@ -188,34 +187,7 @@ function initScrollSpy() {
   sections.forEach((sec) => observer.observe(sec));
 }
 
-function initScrollRevealFallback() {
-  const supportsViewTimeline =
-    window.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)');
-  const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-
-  if (supportsViewTimeline || !prefersMotion) return;
-
-  const targets = document.querySelectorAll('.reveal-on-scroll');
-  if (targets.length === 0) return;
-
-  targets.forEach((el) => el.classList.add('js-reveal-pending'));
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.14 }
-  );
-
-  targets.forEach((el) => observer.observe(el));
-}
-
-function initCopyEmail(contactRipple) {
+function initCopyEmail() {
   const btn = document.getElementById('copyEmailBtn');
   const label = document.getElementById('copyEmailLabel');
   const status = document.getElementById('copyEmailStatus');
@@ -225,8 +197,6 @@ function initCopyEmail(contactRipple) {
   let resetTimer = 0;
 
   btn.addEventListener('click', async () => {
-    const rect = btn.getBoundingClientRect();
-    contactRipple?.burst?.(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
     let copied = false;
     try {
       if (navigator.clipboard?.writeText) {
@@ -408,26 +378,18 @@ function bootstrap() {
     mountHero();
   }
 
-  const contactRipple = createContactRipple({
-    canvas: document.getElementById('contactRippleCanvas'),
-    container: document.getElementById('contactCard'),
-    getIsDark: () => getResolvedTheme() === 'dark',
-  });
-
   window.addEventListener('theme-change', (event) => {
     const isDark = event.detail.theme === 'dark';
     droplet.setIsDark(isDark);
     droplet.triggerRipple(0.5, 0.56, 0.34);
-    contactRipple.setIsDark(isDark);
   });
 
   initHeroScrollStage(droplet);
   initWordScrubReveal();
   initWorkStage();
   initMotionSections();
-  initCopyEmail(contactRipple);
+  initCopyEmail();
   initScrollSpy();
-  initScrollRevealFallback();
 }
 
 bootstrap();

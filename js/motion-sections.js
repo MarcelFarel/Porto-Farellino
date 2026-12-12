@@ -4,16 +4,12 @@
  * 100% prefers-reduced-motion safe).
  *
  * Powers:
- *  1. Staggered Masked Heading & Card Reveals (Sections 4–6)
+ *  1. Masked Heading Reveals (Sections 4–6)
  *  2. Section 4 Experience Live Scroll Timeline Spine & Node Glow
- *  3. Section 5 Dual Kinetic Tech Marquee (scroll-velocity + hover slow-down)
- *  4. Section 5 3-Pillar Liquid-Glass Spotlight & 3D Micro-Tilt
- *  5. Section 6 Magnetic CTA Buttons
- *  6. Footer Interactive "Grab & Throw the Stack" 2D Physics Playground
+ *  3. Footer Interactive "Grab & Throw the Stack" 2D Physics Playground
  */
 
 const REDUCED_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
-const FINE_POINTER = window.matchMedia('(pointer: fine)');
 
 // --------------------------------------------------------------------------
 // 1. Staggered Scroll Reveals (Reliable across all browsers)
@@ -26,17 +22,6 @@ function initSectionReveals() {
     items.forEach((el) => el.classList.add('is-inview'));
     return;
   }
-
-  // Assign clean stagger delays to grouped siblings
-  document.querySelectorAll('.exp-row[data-motion="reveal"]').forEach((el, i) => {
-    el.style.setProperty('--reveal-delay', `${i * 95}ms`);
-  });
-  document.querySelectorAll('.skill-pillar[data-motion="reveal"]').forEach((el, i) => {
-    el.style.setProperty('--reveal-delay', `${i * 115}ms`);
-    el.querySelectorAll('.skill-pillar__chips .tech-tag').forEach((chip, ci) => {
-      chip.style.setProperty('--chip-delay', `${180 + i * 90 + ci * 38}ms`);
-    });
-  });
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -120,127 +105,7 @@ function initExperienceTimeline() {
 }
 
 // --------------------------------------------------------------------------
-// 3. Section 5: Dual Kinetic Tech Marquee (Scroll-Velocity & Hover Reactive)
-// --------------------------------------------------------------------------
-function initKineticMarquee() {
-  const wrap = document.getElementById('skillsMarquee');
-  const trackA = document.getElementById('marqueeTrackA');
-  const trackB = document.getElementById('marqueeTrackB');
-  if (!wrap || !trackA || !trackB || REDUCED_QUERY.matches) return;
-
-  let isVisible = false;
-  let isHovered = false;
-  let offsetA = 0;
-  let offsetB = 0;
-  let hoverFactor = 1;
-  let scrollBoost = 0;
-  let lastScrollY = window.scrollY;
-  let prevMs = performance.now();
-  let rafId = 0;
-
-  wrap.addEventListener('pointerenter', () => (isHovered = true));
-  wrap.addEventListener('pointerleave', () => (isHovered = false));
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!isVisible) return;
-      const dy = Math.abs(window.scrollY - lastScrollY);
-      lastScrollY = window.scrollY;
-      scrollBoost = Math.min(2.6, scrollBoost + dy * 0.018);
-    },
-    { passive: true }
-  );
-
-  function frame(nowMs) {
-    rafId = 0;
-    if (!isVisible) return;
-
-    const dt = Math.min((nowMs - prevMs) * 0.001, 0.05);
-    prevMs = nowMs;
-
-    const targetHover = isHovered ? 0.24 : 1.0;
-    hoverFactor += (targetHover - hoverFactor) * Math.min(1, dt * 8);
-    scrollBoost *= Math.pow(0.08, dt);
-
-    const speedMult = hoverFactor * (1 + scrollBoost);
-    const halfA = trackA.scrollWidth * 0.5 || 1000;
-    const halfB = trackB.scrollWidth * 0.5 || 1000;
-
-    offsetA = (offsetA + 52 * speedMult * dt) % halfA;
-    offsetB = (offsetB + 44 * speedMult * dt) % halfB;
-
-    trackA.style.transform = `translate3d(${(-offsetA).toFixed(2)}px, 0, 0)`;
-    trackB.style.transform = `translate3d(${(offsetB - halfB).toFixed(2)}px, 0, 0)`;
-
-    rafId = requestAnimationFrame(frame);
-  }
-
-  const visObs = new IntersectionObserver(
-    (entries) => {
-      isVisible = Boolean(entries[0]?.isIntersecting);
-      if (isVisible && !rafId) {
-        prevMs = performance.now();
-        lastScrollY = window.scrollY;
-        rafId = requestAnimationFrame(frame);
-      } else if (!isVisible && rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    },
-    { rootMargin: '180px' }
-  );
-  visObs.observe(wrap);
-}
-
-// --------------------------------------------------------------------------
-// 4. Section 5: 3-Pillar Liquid-Glass Spotlight + 3D Micro-Tilt
-// --------------------------------------------------------------------------
-function initSkillCardOptics() {
-  if (!FINE_POINTER.matches || REDUCED_QUERY.matches) return;
-  const cards = document.querySelectorAll('.skill-pillar');
-  cards.forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const nx = x / Math.max(rect.width, 1) - 0.5;
-      const ny = y / Math.max(rect.height, 1) - 0.5;
-      card.style.setProperty('--mx', `${x.toFixed(1)}px`);
-      card.style.setProperty('--my', `${y.toFixed(1)}px`);
-      card.style.setProperty('--tilt-x', `${(-ny * 5.2).toFixed(2)}deg`);
-      card.style.setProperty('--tilt-y', `${(nx * 5.2).toFixed(2)}deg`);
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--tilt-x', '0deg');
-      card.style.setProperty('--tilt-y', '0deg');
-    });
-  });
-}
-
-// --------------------------------------------------------------------------
-// 5. Section 6: Magnetic CTA Buttons
-// --------------------------------------------------------------------------
-function initMagneticButtons() {
-  if (!FINE_POINTER.matches || REDUCED_QUERY.matches) return;
-  const buttons = document.querySelectorAll('[data-magnetic]');
-  buttons.forEach((btn) => {
-    btn.addEventListener('pointermove', (e) => {
-      const rect = btn.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width * 0.5)) * 0.22;
-      const dy = (e.clientY - (rect.top + rect.height * 0.5)) * 0.28;
-      const clampedX = Math.max(-9, Math.min(9, dx));
-      const clampedY = Math.max(-7, Math.min(7, dy));
-      btn.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0)`;
-    });
-    btn.addEventListener('pointerleave', () => {
-      btn.style.transform = '';
-    });
-  });
-}
-
-// --------------------------------------------------------------------------
-// 6. Interactive Footer Physics Playground ("Grab & Throw the Stack")
+// 3. Interactive Footer Physics Playground ("Grab & Throw the Stack")
 // --------------------------------------------------------------------------
 function initFooterPhysicsPlayground() {
   const arena = document.getElementById('footerPlayground');
@@ -914,8 +779,5 @@ function initFooterPhysicsPlayground() {
 export function initMotionSections() {
   initSectionReveals();
   initExperienceTimeline();
-  initKineticMarquee();
-  initSkillCardOptics();
-  initMagneticButtons();
   initFooterPhysicsPlayground();
 }

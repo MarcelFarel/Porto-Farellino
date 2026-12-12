@@ -1525,12 +1525,14 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
   let specImage = null;
   let specData = null;
 
-  // Real-time 2D Shallow-Water Wave PDE grids
+  // Real-time 2D Shallow-Water Wave PDE grids + precomputed gradient buffers
   let simW = 160;
   let simH = 136;
   let simCur = new Float32Array(simW * simH);
   let simPrev = new Float32Array(simW * simH);
   let simNext = new Float32Array(simW * simH);
+  let simGx = new Float32Array(simW * simH);
+  let simGy = new Float32Array(simW * simH);
 
   const sharedFrames = gazeGrid?.sharedFrames;
   const img = sharedFrames?.images?.[9] || new Image();
@@ -1685,14 +1687,27 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
     const cy = simH * 0.44;
     const rTarget = rNorm * Math.min(simW, simH);
     const band = Math.max(3, 0.045 * Math.min(simW, simH));
-    for (let y = 1; y < simH - 1; y++) {
-      for (let x = 1; x < simW - 1; x++) {
-        const d = Math.hypot(x - cx, y - cy);
-        const rd = (d - rTarget) / band;
-        if (Math.abs(rd) < 2.2) {
-          const idx = y * simW + x;
-          simCur[idx] = Math.max(-0.95, Math.min(0.95, simCur[idx] + Math.exp(-rd * rd) * strength));
-        }
+    const maxSpan = rTarget + 2.2 * band;
+    const minSpan = Math.max(0, rTarget - 2.2 * band);
+    const rMinSq = minSpan * minSpan;
+    const rMaxSq = maxSpan * maxSpan;
+    const x0 = Math.max(1, Math.floor(cx - maxSpan));
+    const x1 = Math.min(simW - 2, Math.ceil(cx + maxSpan));
+    const y0 = Math.max(1, Math.floor(cy - maxSpan));
+    const y1 = Math.min(simH - 2, Math.ceil(cy + maxSpan));
+    const invBand = 1 / band;
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - cy;
+      const dySq = dy * dy;
+      const row = y * simW;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx;
+        const dSq = dx * dx + dySq;
+        if (dSq < rMinSq || dSq > rMaxSq) continue;
+        const rd = (Math.sqrt(dSq) - rTarget) * invBand;
+        const idx = row + x;
+        const val = simCur[idx] + Math.exp(-rd * rd) * strength;
+        simCur[idx] = val < -0.95 ? -0.95 : val > 0.95 ? 0.95 : val;
       }
     }
   }
@@ -1741,6 +1756,8 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
       simCur = new Float32Array(simW * simH);
       simPrev = new Float32Array(simW * simH);
       simNext = new Float32Array(simW * simH);
+      simGx = new Float32Array(simW * simH);
+      simGy = new Float32Array(simW * simH);
 
       rebuildPixelCaches();
       if (isPaused && typeof renderFrame === 'function') renderFrame(performance.now());
@@ -1826,7 +1843,10 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
     return (iy * bufW + ix) << 2;
   }
 
-  // Smooth bilinear sample on sharp portrait cache (eliminates staircase/blocky edges)
+  // Zero-allocation bilinear sample on sharp portrait cache
+  let _sr = 0;
+  let _sg = 0;
+  let _sb = 0;
   function sampleBilinearRGB(buf, fx, fy) {
     let mx = fx;
     let my = fy;
@@ -1851,11 +1871,9 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
     const w01 = (1 - tx) * ty;
     const w11 = tx * ty;
 
-    return [
-      buf[i00] * w00 + buf[i10] * w10 + buf[i01] * w01 + buf[i11] * w11,
-      buf[i00 + 1] * w00 + buf[i10 + 1] * w10 + buf[i01 + 1] * w01 + buf[i11 + 1] * w11,
-      buf[i00 + 2] * w00 + buf[i10 + 2] * w10 + buf[i01 + 2] * w01 + buf[i11 + 2] * w11,
-    ];
+    _sr = buf[i00] * w00 + buf[i10] * w10 + buf[i01] * w01 + buf[i11] * w11;
+    _sg = buf[i00 + 1] * w00 + buf[i10 + 1] * w10 + buf[i01 + 1] * w01 + buf[i11 + 1] * w11;
+    _sb = buf[i00 + 2] * w00 + buf[i10 + 2] * w10 + buf[i01 + 2] * w01 + buf[i11 + 2] * w11;
   }
 
   // Smooth bilinear sample on 2D shallow-water heightfield (eliminates blocky speculars)
@@ -1954,6 +1972,16 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
       steps += 1;
     }
 
+    // Precompute water slope grid once per frame (~18K cells instead of 330K bilinear calls/frame)
+    for (let sy = 1; sy < simH - 1; sy++) {
+      const row = sy * simW;
+      for (let sx = 1; sx < simW - 1; sx++) {
+        const idx = row + sx;
+        simGx[idx] = (simCur[idx + 1] - simCur[idx - 1]) * 0.58;
+        simGy[idx] = (simCur[idx + simW] - simCur[idx - simW]) * 0.58;
+      }
+    }
+
     const cx = bufW * 0.5;
     const cy = bufH * (0.445 + zoomCurrent * 0.055);
     const restR = Math.min(bufW, bufH) * 0.29 * rScale;
@@ -1980,47 +2008,71 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
     const cosT3 = Math.cos(-t * 0.72);
     const sinT3 = Math.sin(-t * 0.72);
 
+    const sharpOpaqueNorm = imgReady ? Math.max(0, 0.69 + zoomCurrent * 0.45) : 0;
+    const needOutCanvas = !imgReady || sharpOpaqueNorm < 1.0;
+    const needBgCanvas = zoomCurrent < 0.94 && Boolean(bgOutImage);
+    const bgCausticScale = isDark ? 0.25 : 0.12;
+    const rimDarkScale = (isDark ? 0.20 : 0.10) * distort;
+    let hasAnySpec = false;
+
     for (let y = 0; y < bufH; y++) {
       const fsy = y * simScaleY + 1;
+      const sy0 = fsy < 1 ? 1 : fsy > simH - 3 ? simH - 3 : (fsy | 0);
+      const sty = fsy - sy0 < 0 ? 0 : fsy - sy0 > 1 ? 1 : fsy - sy0;
       const dyBase = y - cy;
+      const faceY = y - cy * 0.88;
+      const faceYSq = faceY * faceY;
 
       for (let x = 0; x < bufW; x++) {
         const fsx = x * simScaleX + 1;
+        const sx0 = fsx < 1 ? 1 : fsx > simW - 3 ? simW - 3 : (fsx | 0);
+        const stx = fsx - sx0 < 0 ? 0 : fsx - sx0 > 1 ? 1 : fsx - sx0;
+        const si00 = sy0 * simW + sx0;
+        const si01 = si00 + simW;
+        const sw00 = (1 - stx) * (1 - sty);
+        const sw10 = stx * (1 - sty);
+        const sw01 = (1 - stx) * sty;
+        const sw11 = stx * sty;
 
-        const hC = sampleSimBilinear(fsx, fsy);
-        const gx = (sampleSimBilinear(fsx + 0.85, fsy) - sampleSimBilinear(fsx - 0.85, fsy)) * 0.58;
-        const gy = (sampleSimBilinear(fsx, fsy + 0.85) - sampleSimBilinear(fsx, fsy - 0.85)) * 0.58;
+        const hC = simCur[si00] * sw00 + simCur[si00 + 1] * sw10 + simCur[si01] * sw01 + simCur[si01 + 1] * sw11;
+        const gx = simGx[si00] * sw00 + simGx[si00 + 1] * sw10 + simGx[si01] * sw01 + simGx[si01 + 1] * sw11;
+        const gy = simGy[si00] * sw00 + simGy[si00 + 1] * sw10 + simGy[si01] * sw01 + simGy[si01 + 1] * sw11;
         const slopeSq = gx * gx + gy * gy;
 
         let wetSpec = 0;
         if (slopeSq > 0.000018) {
-          const invLen = 1 / Math.sqrt(gx * gx * 46 + gy * gy * 46 + 1);
-          const nz = invLen;
-          const nx = -gx * 6.8 * invLen;
-          const ny = -gy * 6.8 * invLen;
-          const ndh = Math.max(0, nx * -0.31 + ny * -0.42 + nz * 0.85);
-          wetSpec = Math.pow(ndh, 30) * 195 * Math.min(1, Math.sqrt(slopeSq) * 15);
+          const invLen = 1 / Math.sqrt(slopeSq * 46 + 1);
+          const ndh = (-gx * 6.8 * -0.31 - gy * 6.8 * -0.42 + 0.85) * invLen;
+          if (ndh > 0) {
+            const p2 = ndh * ndh;
+            const p4 = p2 * p2;
+            const p8 = p4 * p4;
+            const p16 = p8 * p8;
+            wetSpec = (p16 * p8 * p4 * p2) * 195 * Math.min(1, Math.sqrt(slopeSq) * 15);
+          }
         }
 
         const px = x - gx * rimWaveDisp - cx;
         const py = dyBase - gy * rimWaveDisp;
-        const dist = Math.hypot(px, py);
+        const dist = Math.sqrt(px * px + py * py);
         const ux = dist > 0.001 ? px / dist : 0;
         const uy = dist > 0.001 ? py / dist : 1;
 
-        // Algebraic wave wobble (zero atan2/sin/cos per pixel!)
-        const c2 = ux * ux - uy * uy;
-        const s2 = 2 * ux * uy;
-        const c3 = ux * (4 * ux * ux - 3);
-        const s3 = uy * (3 - 4 * uy * uy);
-        const orbR = radius + wobbleAmp * ((s2 * cosT2 + c2 * sinT2) * 0.55 + (c3 * cosT3 - s3 * sinT3) * 0.35);
+        let orbR = radius;
+        if (wobbleAmp > 0.01) {
+          const c2 = ux * ux - uy * uy;
+          const s2 = 2 * ux * uy;
+          const c3 = ux * (4 * ux * ux - 3);
+          const s3 = uy * (3 - 4 * uy * uy);
+          orbR += wobbleAmp * ((s2 * cosT2 + c2 * sinT2) * 0.55 + (c3 * cosT3 - s3 * sinT3) * 0.35);
+        }
 
         const outIdx = (y * bufW + x) << 2;
 
         // Write bokeh pond + water ripples everywhere outside (plus 4px safe margin under native vector clip)
-        if (dist >= orbR - 4.0) {
+        if (needBgCanvas && dist >= orbR - 4.0) {
           const bIdx = sampleMirrorNearest(bokehData, x + gx * bgWaveDisp, y + gy * bgWaveDisp);
-          const cBoost = 1 + Math.max(-0.2, Math.min(0.32, hC * 1.4)) * (isDark ? 0.25 : 0.12);
+          const cBoost = 1 + Math.max(-0.2, Math.min(0.32, hC * 1.4)) * bgCausticScale;
           bgOutData[outIdx] = Math.min(255, bokehData[bIdx] * cBoost + wetSpec * 0.55);
           bgOutData[outIdx + 1] = Math.min(255, bokehData[bIdx + 1] * cBoost + wetSpec * 0.65);
           bgOutData[outIdx + 2] = Math.min(255, bokehData[bIdx + 2] * cBoost + wetSpec * 0.82);
@@ -2038,6 +2090,40 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
         }
 
         const rNorm = Math.min(1, dist * invRadius);
+
+        // Fast-path: inner orb is cleanly covered 100% by sharpCanvas, so skip redundant per-pixel refraction
+        if (rNorm < sharpOpaqueNorm) {
+          if (specData) {
+            if (wetSpec > 0.5) {
+              const fdx = x - cx;
+              const faceDamp = 0.24 + 0.76 * Math.min(1, Math.sqrt(fdx * fdx + faceYSq) / faceProtectR);
+              const coreSpecWeight = rNorm < 0.72 ? 1 : rNorm < 0.88 ? 1 - (rNorm - 0.72) / 0.16 : 0;
+              const s = wetSpec * faceDamp * coreSpecWeight;
+              if (s > 0.5) {
+                hasAnySpec = true;
+                const sr = s * 0.70;
+                const sg = s * 0.82;
+                const sb = s * 0.98;
+                specData[outIdx] = sr > 255 ? 255 : sr;
+                specData[outIdx + 1] = sg > 255 ? 255 : sg;
+                specData[outIdx + 2] = sb > 255 ? 255 : sb;
+                specData[outIdx + 3] = 255;
+              } else {
+                specData[outIdx] = 0;
+                specData[outIdx + 1] = 0;
+                specData[outIdx + 2] = 0;
+                specData[outIdx + 3] = 0;
+              }
+            } else {
+              specData[outIdx] = 0;
+              specData[outIdx + 1] = 0;
+              specData[outIdx + 2] = 0;
+              specData[outIdx + 3] = 0;
+            }
+          }
+          continue;
+        }
+
         const inward = Math.max(0, 1 - rNorm);
         const tanX = -uy;
         const tanY = ux;
@@ -2063,13 +2149,12 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
 
         const bodySphere = (1 - Math.sqrt(Math.max(0.001, 1 - rNorm * rNorm * 0.78))) * distort;
         const baseScale = 1 + (0.10 + bodySphere * 0.18) * bulge * distort;
-        // Strictly monotonic optical bevel curve (zero folding or upper-head smear!)
         const bevelShrink = (dome * 0.16 + lip * 0.12) * refractStrength;
         const swirl = 2 * ux * uy * (dome * 0.045 + lip * 0.065) * refractStrength;
 
         const mappedR = rNorm * Math.max(0.74, baseScale - bevelShrink);
-        const faceDist = Math.hypot(x - cx, y - cy * 0.88);
-        const faceDamp = 0.24 + 0.76 * Math.min(1, faceDist / faceProtectR);
+        const fdx = x - cx;
+        const faceDamp = 0.24 + 0.76 * Math.min(1, Math.sqrt(fdx * fdx + faceYSq) / faceProtectR);
 
         const srcX = cx + (ux * mappedR + tanX * swirl) * orbR + gx * innerWaveDisp * faceDamp;
         const srcY = cy + (uy * mappedR + tanY * swirl) * orbR + bulge * 0.02 * orbR * distort + gy * innerWaveDisp * faceDamp;
@@ -2080,24 +2165,24 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
         let bVal;
 
         if (chroma > 0.35) {
-          const cR = sampleBilinearRGB(srcData, srcX - ux * chroma, srcY - uy * chroma);
-          const cG = sampleBilinearRGB(srcData, srcX, srcY);
-          const cB = sampleBilinearRGB(srcData, srcX + ux * chroma, srcY + uy * chroma);
-          rVal = cR[0];
-          gVal = cG[1];
-          bVal = cB[2];
+          sampleBilinearRGB(srcData, srcX - ux * chroma, srcY - uy * chroma);
+          rVal = _sr;
+          sampleBilinearRGB(srcData, srcX, srcY);
+          gVal = _sg;
+          sampleBilinearRGB(srcData, srcX + ux * chroma, srcY + uy * chroma);
+          bVal = _sb;
         } else {
-          const cG = sampleBilinearRGB(srcData, srcX, srcY);
-          rVal = cG[0];
-          gVal = cG[1];
-          bVal = cG[2];
+          sampleBilinearRGB(srcData, srcX, srcY);
+          rVal = _sr;
+          gVal = _sg;
+          bVal = _sb;
         }
 
         const dA = Math.max(0, ux * -0.6 + uy * -0.8);
         const dB = Math.max(0, ux * 0.65493 + uy * 0.75569);
         const lightDir = 0.55 + 0.45 * (dA * (Math.sqrt(dA) * 0.8 + dA * 0.2)) + 0.25 * dB * dB;
         const fresnel = (sphereArc * sphereArc * 0.085 + lipArc * lipArc * lipArc * 0.14) * lightDir * distort;
-        const rimDark = rNorm > 0.86 ? 1 - Math.sin(((rNorm - 0.86) / 0.14) * Math.PI) * (isDark ? 0.20 : 0.10) * distort : 1;
+        const rimDark = rNorm > 0.86 ? 1 - Math.sin(((rNorm - 0.86) / 0.14) * Math.PI) * rimDarkScale : 1;
         const waterShade = 1 + Math.max(-0.18, Math.min(0.28, hC * 1.3)) * 0.14 * faceDamp;
 
         const rr = rVal * rimDark * waterShade + fresnel * 240 + wetSpec * 0.7 * faceDamp;
@@ -2113,6 +2198,7 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
           const coreSpecWeight = rNorm < 0.72 ? 1 : rNorm < 0.88 ? 1 - (rNorm - 0.72) / 0.16 : 0;
           const s = wetSpec * faceDamp * coreSpecWeight;
           if (s > 0.5) {
+            hasAnySpec = true;
             const sr = s * 0.70;
             const sg = s * 0.82;
             const sb = s * 0.98;
@@ -2137,16 +2223,17 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
     const cxFull = cx * scaleX;
     const cyFull = cy * scaleY;
     const orbRFull = radius * Math.min(scaleX, scaleY);
+    const isScrolling = Math.abs(zDelta) > 0.0004;
 
-    // 1. Draw living bokeh pond + water ripples background first
+    // 1. Draw living bokeh pond + water ripples background when visible around orb
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    if (zoomCurrent < 0.98 && bgOutImage) {
+    ctx.imageSmoothingQuality = isScrolling ? 'low' : 'high';
+    if (needBgCanvas) {
       bgOutCtx.putImageData(bgOutImage, 0, 0);
       ctx.drawImage(bgOutCanvas, 0, 0, cw, ch);
     }
 
-    // 2. Build razor-sharp native-resolution 96-point organic liquid rim path (eliminates low-res stairstepping!)
+    // 2. Build razor-sharp native-resolution 96-point organic liquid rim path
     let orbRimPath = null;
     if (zoomCurrent < 0.98) {
       const N = 96;
@@ -2164,8 +2251,9 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
         const by = cy + uy * rBuf;
         const fsx = Math.max(1.5, Math.min(simW - 3.5, bx * simScaleX + 1));
         const fsy = Math.max(1.5, Math.min(simH - 3.5, by * simScaleY + 1));
-        const gx = (sampleSimBilinear(fsx + 0.85, fsy) - sampleSimBilinear(fsx - 0.85, fsy)) * 0.58;
-        const gy = (sampleSimBilinear(fsx, fsy + 0.85) - sampleSimBilinear(fsx, fsy - 0.85)) * 0.58;
+        const gi = (fsy | 0) * simW + (fsx | 0);
+        const gx = simGx[gi];
+        const gy = simGy[gi];
         pts[i] = {
           x: (bx + gx * rimWaveDisp) * scaleX,
           y: (by + gy * rimWaveDisp) * scaleY,
@@ -2187,30 +2275,42 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
     }
 
     // 3. Composite orb bevel + full-HD portrait center + wet specular glints strictly inside native vector clip
-    outCtx.putImageData(outImage, 0, 0);
     ctx.save();
     if (orbRimPath) ctx.clip(orbRimPath);
-    ctx.drawImage(outCanvas, 0, 0, cw, ch);
+    if (needOutCanvas) {
+      outCtx.putImageData(outImage, 0, 0);
+      ctx.drawImage(outCanvas, 0, 0, cw, ch);
+    }
 
     if (imgReady && sharpCanvas.width === cw && sharpCanvas.height === ch) {
       const centerScale = 1 + 0.10 * bulge * distort;
       const invCenterScale = 1 / centerScale;
       const shiftYFull = (bulge * 0.02 * orbRFull * distort) * invCenterScale;
-      const innerSharpR = orbRFull * (0.72 + zoomCurrent * 0.45);
-      const outerSharpR = orbRFull * (0.88 + zoomCurrent * 0.45);
 
-      const maskGrad = sharpCompCtx.createRadialGradient(
-        cxFull,
-        cyFull,
-        Math.max(1, innerSharpR),
-        cxFull,
-        cyFull,
-        Math.max(2, outerSharpR)
-      );
-      maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
-      maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      if (zoomCurrent >= 0.62) {
+        // Direct single-pass blit once sharp zone covers 100% of the orb (zero sharpCompCanvas overhead!)
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = isScrolling ? 'low' : 'high';
+        ctx.translate(cxFull, cyFull);
+        ctx.scale(invCenterScale, invCenterScale);
+        ctx.drawImage(sharpCanvas, -cxFull, -cyFull - shiftYFull);
+        ctx.restore();
+      } else {
+        const innerSharpR = orbRFull * (0.72 + zoomCurrent * 0.45);
+        const outerSharpR = orbRFull * (0.88 + zoomCurrent * 0.45);
 
-      if (zoomCurrent < 0.85) {
+        const maskGrad = sharpCompCtx.createRadialGradient(
+          cxFull,
+          cyFull,
+          Math.max(1, innerSharpR),
+          cxFull,
+          cyFull,
+          Math.max(2, outerSharpR)
+        );
+        maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
         const padPx = Math.ceil(outerSharpR + 4);
         const bx = Math.max(0, Math.floor(cxFull - padPx));
         const by = Math.max(0, Math.floor(cyFull - padPx));
@@ -2229,7 +2329,7 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
         sharpCompCtx.rect(bx, by, bw, bh);
         sharpCompCtx.clip();
         sharpCompCtx.imageSmoothingEnabled = true;
-        sharpCompCtx.imageSmoothingQuality = 'high';
+        sharpCompCtx.imageSmoothingQuality = isScrolling ? 'low' : 'high';
         sharpCompCtx.translate(cxFull, cyFull);
         sharpCompCtx.scale(invCenterScale, invCenterScale);
         sharpCompCtx.drawImage(sharpCanvas, -cxFull, -cyFull - shiftYFull);
@@ -2243,28 +2343,9 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, sta
 
         ctx.drawImage(sharpCompCanvas, bx, by, bw, bh, bx, by, bw, bh);
         prevSharpBox = { x: bx, y: by, w: bw, h: bh };
-      } else {
-        sharpCompCtx.save();
-        sharpCompCtx.globalCompositeOperation = 'source-over';
-        sharpCompCtx.clearRect(0, 0, cw, ch);
-        sharpCompCtx.imageSmoothingEnabled = true;
-        sharpCompCtx.imageSmoothingQuality = 'high';
-        sharpCompCtx.translate(cxFull, cyFull);
-        sharpCompCtx.scale(invCenterScale, invCenterScale);
-        sharpCompCtx.drawImage(sharpCanvas, -cxFull, -cyFull - shiftYFull);
-        sharpCompCtx.restore();
-
-        sharpCompCtx.save();
-        sharpCompCtx.globalCompositeOperation = 'destination-in';
-        sharpCompCtx.fillStyle = maskGrad;
-        sharpCompCtx.fillRect(0, 0, cw, ch);
-        sharpCompCtx.restore();
-
-        ctx.drawImage(sharpCompCanvas, 0, 0);
-        prevSharpBox = { x: 0, y: 0, w: cw, h: ch };
       }
 
-      if (specImage) {
+      if (specImage && hasAnySpec) {
         specCtx.putImageData(specImage, 0, 0);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';

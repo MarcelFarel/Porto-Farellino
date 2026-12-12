@@ -4,7 +4,7 @@
  * Follows Modern Web Guidance for `<dialog closedby="any">`, `@starting-style`, and top-layer exit fallback.
  */
 
-import { PROJECTS, renderProjectVisual } from './projects-data.js?v=proj4';
+import { PROJECTS, renderProjectVisual } from './projects-data.js?v=clean1';
 
 // --------------------------------------------------------------------------
 // Modern Web Guidance: Top-Layer Discrete Display Transition Detection
@@ -510,7 +510,17 @@ export function initWorkStage() {
     }
 
     if (pmGithub) {
-      pmGithub.href = p.links.github;
+      const span = pmGithub.querySelector('span');
+      if (span) span.textContent = p.repoLabel || 'View on GitHub';
+      if (p.links?.github) {
+        pmGithub.href = p.links.github;
+        pmGithub.removeAttribute('aria-disabled');
+        pmGithub.classList.remove('is-disabled');
+      } else {
+        pmGithub.removeAttribute('href');
+        pmGithub.setAttribute('aria-disabled', 'true');
+        pmGithub.classList.add('is-disabled');
+      }
     }
   }
 

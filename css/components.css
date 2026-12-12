@@ -226,6 +226,19 @@
   font-size: 13px;
 }
 
+.btn.is-disabled {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-color: var(--border);
+  cursor: default;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.btn.is-disabled .btn__icon {
+  display: none;
+}
+
 .btn__icon {
   width: 15px;
   height: 15px;
@@ -866,9 +879,9 @@ html.skip-preloader .site-loader {
 .site-loader__caustic--b {
   background: radial-gradient(
     circle closest-side,
-    light-dark(rgba(27, 95, 214, 0.72), rgba(79, 70, 229, 0.72)) 0%,
-    light-dark(rgba(27, 95, 214, 0.30), rgba(79, 70, 229, 0.30)) 34%,
-    light-dark(rgba(27, 95, 214, 0.08), rgba(79, 70, 229, 0.08)) 58%,
+    light-dark(rgba(14, 116, 144, 0.56), rgba(37, 99, 235, 0.52)) 0%,
+    light-dark(rgba(14, 116, 144, 0.24), rgba(37, 99, 235, 0.24)) 34%,
+    light-dark(rgba(14, 116, 144, 0.06), rgba(37, 99, 235, 0.06)) 58%,
     transparent 82%
   );
   transform: translate(20%, 16%);
