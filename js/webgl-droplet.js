@@ -575,21 +575,28 @@ function createGazeGridController(gazeGrid) {
   const rows = Math.max(1, gazeGrid.rows || 1);
   const cols = Math.max(1, gazeGrid.cols || gazeGrid.frames.length);
   const centerX = typeof gazeGrid.centerX === 'number' ? gazeGrid.centerX : 0.5;
-  const images = new Array(rows * cols).fill(null);
-  const ready = new Array(rows * cols).fill(false);
-  let loadedCount = 0;
+  const shared = gazeGrid.sharedFrames;
+  const images = shared ? shared.images : new Array(rows * cols).fill(null);
+  const ready = shared ? shared.ready : new Array(rows * cols).fill(false);
+  let ownLoadedCount = 0;
 
-  gazeGrid.frames.forEach((src, i) => {
-    if (i >= images.length) return;
-    const im = new Image();
-    im.decoding = 'async';
-    im.onload = () => {
-      ready[i] = true;
-      loadedCount += 1;
-    };
-    im.src = src;
-    images[i] = im;
-  });
+  if (!shared) {
+    gazeGrid.frames.forEach((src, i) => {
+      if (i >= images.length) return;
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => {
+        const mark = () => {
+          ready[i] = true;
+          ownLoadedCount += 1;
+        };
+        if (typeof im.decode === 'function') im.decode().catch(() => {}).finally(mark);
+        else mark();
+      };
+      im.src = src;
+      images[i] = im;
+    });
+  }
 
   let targetX = centerX;
   let targetY = 0.5;
@@ -597,7 +604,7 @@ function createGazeGridController(gazeGrid) {
   let curY = 0.5;
   let lastRenderX = -1;
   let lastRenderY = -1;
-  let lastLoadedCount = 0;
+  let lastFrameSig = '';
   let lastPointerMs = 0;
   let hasPointerEver = false;
 
@@ -617,8 +624,10 @@ function createGazeGridController(gazeGrid) {
     resetDirty() {
       lastRenderX = -1;
       lastRenderY = -1;
+      lastFrameSig = '';
     },
     step(dt, nowMs, elapsedSec, zoomCurrent, isReducedMotion) {
+      const loadedCount = shared ? shared.getLoadedCount() : ownLoadedCount;
       if (loadedCount === 0) return null;
       let goalX = centerX;
       let goalY = 0.5;
@@ -640,14 +649,6 @@ function createGazeGridController(gazeGrid) {
       const ease = Math.min(1, dt * 8.5);
       curX += (goalX - curX) * ease;
       curY += (goalY - curY) * ease;
-
-      const countChanged = loadedCount !== lastLoadedCount;
-      if (!countChanged && Math.hypot(curX - lastRenderX, curY - lastRenderY) < 0.003) {
-        return null;
-      }
-      lastLoadedCount = loadedCount;
-      lastRenderX = curX;
-      lastRenderY = curY;
 
       const fx = curX * (cols - 1);
       const fy = curY * (rows - 1);
@@ -679,17 +680,27 @@ function createGazeGridController(gazeGrid) {
 
       const layers = [];
       for (const [idx, w] of merged.entries()) {
-        layers.push({ img: images[idx], w: w / totalW });
+        layers.push({ idx, img: images[idx], w: w / totalW });
       }
       layers.sort((a, b) => b.w - a.w);
+
+      const sig = layers.map((l) => `${l.idx}:${l.w.toFixed(3)}`).join('|');
+      if (sig === lastFrameSig && Math.hypot(curX - lastRenderX, curY - lastRenderY) < 0.003) {
+        return null;
+      }
+      lastRenderX = curX;
+      lastRenderY = curY;
+      lastFrameSig = sig;
       return layers;
     },
   };
 }
 
-export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, getIsDark }) {
-  const noopApi = { setScrollProgress: () => {}, setIsDark: () => {}, triggerRipple: () => {}, dispose: () => {} };
+export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, startPaused = false, getIsDark }) {
+  const noopApi = { setScrollProgress: () => {}, setIsDark: () => {}, setPaused: () => {}, triggerRipple: () => {}, dispose: () => {} };
   if (!canvas) return noopApi;
+
+  let isPaused = Boolean(startPaused);
 
   const mediaList = normalizeMediaList(mediaSources, imageSrc);
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -935,6 +946,9 @@ export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, ge
     gl.generateMipmap(gl.TEXTURE_2D);
     st.hasTex = 1.0;
     canvas.classList.add('is-ready');
+    if (isPaused && slotIdx === 0 && typeof renderFrame === 'function') {
+      renderFrame(performance.now());
+    }
   }
 
   function loadMediaIntoSlot(slotIdx, mediaIdx) {
@@ -1037,6 +1051,7 @@ export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, ge
       imageSrc: mediaList[0]?.src || imageSrc,
       gazeGrid,
       config,
+      startPaused,
       getIsDark,
     });
   }
@@ -1222,9 +1237,7 @@ export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, ge
     simWrite = tmp;
   }
 
-  function frame(nowMs) {
-    if (disposed) return;
-    rafId = requestAnimationFrame(frame);
+  function renderFrame(nowMs) {
     if (!isHeroVisible || !gl || gl.isContextLost()) return;
 
     slotState.forEach((st, idx) => {
@@ -1387,7 +1400,20 @@ export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, ge
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  rafId = requestAnimationFrame(frame);
+  function frame(nowMs) {
+    if (disposed || isPaused) {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(frame);
+    renderFrame(nowMs);
+  }
+
+  if (!isPaused) {
+    rafId = requestAnimationFrame(frame);
+  } else {
+    renderFrame(performance.now());
+  }
 
   return {
     setScrollProgress(p) {
@@ -1395,6 +1421,21 @@ export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, ge
     },
     setIsDark(dark) {
       isDarkTarget = dark ? 1.0 : 0.0;
+    },
+    setPaused(paused) {
+      const next = Boolean(paused);
+      if (next === isPaused) return;
+      isPaused = next;
+      if (isPaused) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!disposed && !rafId) {
+        prevSec = performance.now() * 0.001;
+        simAccum = 0;
+        rafId = requestAnimationFrame(frame);
+      }
     },
     triggerRipple() {
       queueDrop(0.5, 0.56, 0.072, 0.42);
@@ -1436,15 +1477,16 @@ export function createDropletHero({ canvas, imageSrc, mediaSources, gazeGrid, ge
 // Delivers genuine Genie 4 dual-zone glass curvature, bending maroon blazer rim,
 // shallow-water PDE ripples, and glossy wet specular highlights even when WebGL2 is blocked.
 // --------------------------------------------------------------------------
-function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, getIsDark }) {
+function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, startPaused = false, getIsDark }) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) {
-    return { setScrollProgress: () => {}, setIsDark: () => {}, triggerRipple: () => {}, dispose: () => {} };
+    return { setScrollProgress: () => {}, setIsDark: () => {}, setPaused: () => {}, triggerRipple: () => {}, dispose: () => {} };
   }
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let isReducedMotion = reducedMotionQuery.matches;
   let isDark = Boolean(getIsDark?.());
+  let isPaused = Boolean(startPaused);
   let zoomTarget = isReducedMotion ? 1.0 : 0.0;
   let zoomCurrent = zoomTarget;
   let zoomVel = 0.0;
@@ -1455,23 +1497,24 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
   let disposed = false;
   let rafId = 0;
 
-  // Offscreen optical pixel buffers (340px wide, <= 96,000 pixels for buttery 60fps)
+  // Offscreen optical pixel buffers (willReadFrequently avoids Chrome GPU->CPU stall on getImageData)
   let bufW = 340;
   let bufH = 289;
   const srcCanvas = document.createElement('canvas');
-  const srcCtx = srcCanvas.getContext('2d');
+  const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
   const bokehCanvas = document.createElement('canvas');
-  const bokehCtx = bokehCanvas.getContext('2d');
+  const bokehCtx = bokehCanvas.getContext('2d', { willReadFrequently: true });
   const outCanvas = document.createElement('canvas');
-  const outCtx = outCanvas.getContext('2d');
+  const outCtx = outCanvas.getContext('2d', { willReadFrequently: true });
   const bgOutCanvas = document.createElement('canvas');
-  const bgOutCtx = bgOutCanvas.getContext('2d');
+  const bgOutCtx = bgOutCanvas.getContext('2d', { willReadFrequently: true });
   const sharpCanvas = document.createElement('canvas');
   const sharpCtx = sharpCanvas.getContext('2d');
   const sharpCompCanvas = document.createElement('canvas');
   const sharpCompCtx = sharpCompCanvas.getContext('2d');
   const specCanvas = document.createElement('canvas');
-  const specCtx = specCanvas.getContext('2d');
+  const specCtx = specCanvas.getContext('2d', { willReadFrequently: true });
+  let prevSharpBox = null;
 
   let srcData = null;
   let bokehData = null;
@@ -1489,8 +1532,10 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
   let simPrev = new Float32Array(simW * simH);
   let simNext = new Float32Array(simW * simH);
 
-  const img = new Image();
+  const sharedFrames = gazeGrid?.sharedFrames;
+  const img = sharedFrames?.images?.[9] || new Image();
   let imgReady = false;
+  let unsubBase = null;
   const gaze = createGazeGridController(gazeGrid);
   let lastGazeDrawMs = 0;
 
@@ -1698,6 +1743,7 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
       simNext = new Float32Array(simW * simH);
 
       rebuildPixelCaches();
+      if (isPaused && typeof renderFrame === 'function') renderFrame(performance.now());
     }
   }
 
@@ -1826,9 +1872,7 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
     );
   }
 
-  function frame(nowMs) {
-    if (disposed) return;
-    rafId = requestAnimationFrame(frame);
+  function renderFrame(nowMs) {
     checkHeroInView();
     if (!isVisible || !srcData || !bokehData || !outData) return;
 
@@ -2152,19 +2196,9 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
       const centerScale = 1 + 0.10 * bulge * distort;
       const invCenterScale = 1 / centerScale;
       const shiftYFull = (bulge * 0.02 * orbRFull * distort) * invCenterScale;
-
-      sharpCompCtx.save();
-      sharpCompCtx.globalCompositeOperation = 'source-over';
-      sharpCompCtx.clearRect(0, 0, cw, ch);
-      sharpCompCtx.imageSmoothingEnabled = true;
-      sharpCompCtx.imageSmoothingQuality = 'high';
-      sharpCompCtx.translate(cxFull, cyFull);
-      sharpCompCtx.scale(invCenterScale, invCenterScale);
-      sharpCompCtx.drawImage(sharpCanvas, -cxFull, -cyFull - shiftYFull);
-      sharpCompCtx.restore();
-
       const innerSharpR = orbRFull * (0.72 + zoomCurrent * 0.45);
       const outerSharpR = orbRFull * (0.88 + zoomCurrent * 0.45);
+
       const maskGrad = sharpCompCtx.createRadialGradient(
         cxFull,
         cyFull,
@@ -2176,13 +2210,59 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
       maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
       maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
 
-      sharpCompCtx.save();
-      sharpCompCtx.globalCompositeOperation = 'destination-in';
-      sharpCompCtx.fillStyle = maskGrad;
-      sharpCompCtx.fillRect(0, 0, cw, ch);
-      sharpCompCtx.restore();
+      if (zoomCurrent < 0.85) {
+        const padPx = Math.ceil(outerSharpR + 4);
+        const bx = Math.max(0, Math.floor(cxFull - padPx));
+        const by = Math.max(0, Math.floor(cyFull - padPx));
+        const bx2 = Math.min(cw, Math.ceil(cxFull + padPx));
+        const by2 = Math.min(ch, Math.ceil(cyFull + padPx));
+        const bw = Math.max(1, bx2 - bx);
+        const bh = Math.max(1, by2 - by);
 
-      ctx.drawImage(sharpCompCanvas, 0, 0);
+        sharpCompCtx.save();
+        sharpCompCtx.globalCompositeOperation = 'source-over';
+        if (prevSharpBox) {
+          sharpCompCtx.clearRect(prevSharpBox.x, prevSharpBox.y, prevSharpBox.w, prevSharpBox.h);
+        }
+        sharpCompCtx.clearRect(bx, by, bw, bh);
+        sharpCompCtx.beginPath();
+        sharpCompCtx.rect(bx, by, bw, bh);
+        sharpCompCtx.clip();
+        sharpCompCtx.imageSmoothingEnabled = true;
+        sharpCompCtx.imageSmoothingQuality = 'high';
+        sharpCompCtx.translate(cxFull, cyFull);
+        sharpCompCtx.scale(invCenterScale, invCenterScale);
+        sharpCompCtx.drawImage(sharpCanvas, -cxFull, -cyFull - shiftYFull);
+        sharpCompCtx.restore();
+
+        sharpCompCtx.save();
+        sharpCompCtx.globalCompositeOperation = 'destination-in';
+        sharpCompCtx.fillStyle = maskGrad;
+        sharpCompCtx.fillRect(bx, by, bw, bh);
+        sharpCompCtx.restore();
+
+        ctx.drawImage(sharpCompCanvas, bx, by, bw, bh, bx, by, bw, bh);
+        prevSharpBox = { x: bx, y: by, w: bw, h: bh };
+      } else {
+        sharpCompCtx.save();
+        sharpCompCtx.globalCompositeOperation = 'source-over';
+        sharpCompCtx.clearRect(0, 0, cw, ch);
+        sharpCompCtx.imageSmoothingEnabled = true;
+        sharpCompCtx.imageSmoothingQuality = 'high';
+        sharpCompCtx.translate(cxFull, cyFull);
+        sharpCompCtx.scale(invCenterScale, invCenterScale);
+        sharpCompCtx.drawImage(sharpCanvas, -cxFull, -cyFull - shiftYFull);
+        sharpCompCtx.restore();
+
+        sharpCompCtx.save();
+        sharpCompCtx.globalCompositeOperation = 'destination-in';
+        sharpCompCtx.fillStyle = maskGrad;
+        sharpCompCtx.fillRect(0, 0, cw, ch);
+        sharpCompCtx.restore();
+
+        ctx.drawImage(sharpCompCanvas, 0, 0);
+        prevSharpBox = { x: 0, y: 0, w: cw, h: ch };
+      }
 
       if (specImage) {
         specCtx.putImageData(specImage, 0, 0);
@@ -2217,17 +2297,56 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
     }
   }
 
-  img.onload = () => {
+  function frame(nowMs) {
+    if (disposed || isPaused) {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(frame);
+    renderFrame(nowMs);
+  }
+
+  const onImgReady = () => {
+    if (disposed) return;
     imgReady = true;
     resize();
     rebuildPixelCaches();
     injectDrop(0.36, 0.36, 0.068, 0.42);
     canvas.classList.add('is-ready');
+    if (isPaused) renderFrame(performance.now());
   };
-  img.src = imageSrc;
+
+  if (sharedFrames) {
+    if (sharedFrames.ready[9]) {
+      queueMicrotask(onImgReady);
+    } else {
+      unsubBase = sharedFrames.subscribe(() => {
+        if (sharedFrames.ready[9]) {
+          unsubBase?.();
+          unsubBase = null;
+          onImgReady();
+        }
+      });
+    }
+  } else {
+    img.decoding = 'async';
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(onImgReady);
+      } else {
+        onImgReady();
+      }
+    };
+    img.src = imageSrc;
+  }
+
   resize();
   setTimeout(() => canvas.classList.add('is-ready'), 240);
-  rafId = requestAnimationFrame(frame);
+  if (!isPaused) {
+    rafId = requestAnimationFrame(frame);
+  } else {
+    renderFrame(performance.now());
+  }
 
   return {
     setScrollProgress(p) {
@@ -2236,6 +2355,25 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
     setIsDark(dark) {
       isDark = Boolean(dark);
       rebuildPixelCaches();
+      if (isPaused) renderFrame(performance.now());
+    },
+    setPaused(paused) {
+      const next = Boolean(paused);
+      if (next === isPaused) return;
+      isPaused = next;
+      if (isPaused) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!disposed) {
+        if (imgReady && srcData) renderFrame(performance.now());
+        if (!rafId) {
+          prevMs = performance.now();
+          simAccum = 0;
+          rafId = requestAnimationFrame(frame);
+        }
+      }
     },
     triggerRipple() {
       injectDrop(0.5, 0.44, 0.08, 0.55);
@@ -2243,6 +2381,7 @@ function createOpticalCanvas2DFallback({ canvas, imageSrc, gazeGrid, config, get
     },
     dispose() {
       disposed = true;
+      unsubBase?.();
       if (rafId) cancelAnimationFrame(rafId);
       resizeObs.disconnect();
       window.removeEventListener('pointermove', onMove);

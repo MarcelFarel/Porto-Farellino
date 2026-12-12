@@ -7,7 +7,7 @@
 
 const STORAGE_KEY = 'fa_intro_seen';
 
-export function initPreloader({ frameUrls = [], onReveal = () => {} } = {}) {
+export function initPreloader({ frameUrls = [], sharedFrames = null, onReveal = () => {} } = {}) {
   const root = document.getElementById('siteLoader');
   if (!root) return;
 
@@ -34,7 +34,7 @@ export function initPreloader({ frameUrls = [], onReveal = () => {} } = {}) {
   const glassCanvas = document.getElementById('loaderGlassCanvas');
   const ctx = glassCanvas ? glassCanvas.getContext('2d') : null;
 
-  const CSS_SIZE = 280;
+  const CSS_SIZE = 420;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   if (glassCanvas && ctx) {
     glassCanvas.width = Math.round(CSS_SIZE * dpr);
@@ -50,14 +50,15 @@ export function initPreloader({ frameUrls = [], onReveal = () => {} } = {}) {
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
 
-  const totalFrames = frameUrls.length;
-  let loadedFrames = 0;
+  const totalFrames = sharedFrames ? sharedFrames.total : frameUrls.length;
+  let loadedFrames = sharedFrames ? sharedFrames.getLoadedCount() : 0;
   let fontsReady = false;
   let targetProgress = 0.04;
   let shownProgress = 0;
   let finished = false;
   let burstStartMs = 0;
   let rafId = 0;
+  let unsubscribeFrames = null;
 
   const startMs = performance.now();
   const MIN_MS = 1420;
@@ -77,18 +78,32 @@ export function initPreloader({ frameUrls = [], onReveal = () => {} } = {}) {
     targetProgress = Math.min(1, frameFrac * 0.84 + fontFrac * 0.16);
   }
 
-  // Real preload of all 21 turntable frames (warms browser cache for Hero Orb)
-  frameUrls.forEach((src) => {
-    const im = new Image();
-    im.decoding = 'async';
-    const done = () => {
-      loadedFrames += 1;
+  // Real preload of all 21 turntable frames (shared decoded pool prevents duplicate decodes)
+  if (sharedFrames) {
+    unsubscribeFrames = sharedFrames.subscribe((loaded) => {
+      loadedFrames = loaded;
       recomputeTarget();
-    };
-    im.onload = done;
-    im.onerror = done;
-    im.src = src;
-  });
+    });
+    recomputeTarget();
+  } else {
+    frameUrls.forEach((src) => {
+      const im = new Image();
+      im.decoding = 'async';
+      const done = () => {
+        loadedFrames += 1;
+        recomputeTarget();
+      };
+      im.onload = () => {
+        if (typeof im.decode === 'function') {
+          im.decode().catch(() => {}).finally(done);
+        } else {
+          done();
+        }
+      };
+      im.onerror = done;
+      im.src = src;
+    });
+  }
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready
@@ -340,7 +355,6 @@ export function initPreloader({ frameUrls = [], onReveal = () => {} } = {}) {
     // Stage C: Stepped 5-Column Curtain Sweep + live Hero water ripple
     window.setTimeout(() => {
       root.classList.add('is-revealing');
-      document.documentElement.classList.remove('is-preloading');
       try {
         onReveal();
       } catch {
@@ -348,17 +362,18 @@ export function initPreloader({ frameUrls = [], onReveal = () => {} } = {}) {
       }
     }, 340);
 
-    // Clean teardown once curtain clears viewport
+    // Clean teardown once all 5 curtain columns finish lifting (scrollbar stays stable)
     window.setTimeout(() => {
+      document.documentElement.classList.remove('is-preloading');
       if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
       window.removeEventListener('pointermove', onPointerMove);
+      unsubscribeFrames?.();
       root.remove();
-    }, 1240);
+    }, 1020);
   }
 
   function tick(nowMs) {
-    rafId = requestAnimationFrame(tick);
-
     if (!finished) {
       const elapsed = nowMs - startMs;
       const timeCap = Math.min(1, elapsed / MIN_MS);
@@ -390,7 +405,13 @@ export function initPreloader({ frameUrls = [], onReveal = () => {} } = {}) {
       }
     }
 
-    renderLiquidGlass(nowMs);
+    const burstDone = finished && burstStartMs > 0 && nowMs - burstStartMs > 460;
+    if (!burstDone) {
+      renderLiquidGlass(nowMs);
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0;
+    }
   }
 
   rafId = requestAnimationFrame(tick);

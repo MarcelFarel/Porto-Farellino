@@ -45,6 +45,12 @@
   filter: blur(0);
 }
 
+html.is-preloading .hero-canvas {
+  opacity: 1;
+  filter: none;
+  transition: none;
+}
+
 /* Adaptive Scrim: lets the Genie crystal orb shine untouched at scroll=0, deepens bottom for CTAs on scroll */
 .hero-scrim {
   position: absolute;

@@ -6,10 +6,10 @@
  */
 
 import { initTheme, getResolvedTheme } from './theme.js';
-import { createDropletHero } from './webgl-droplet.js?v=hero3';
+import { createDropletHero } from './webgl-droplet.js?v=perf1';
 import { initWorkStage } from './work-stage.js?v=proj4';
 import { createContactRipple } from './ripple-contact.js?v=motion1';
-import { initPreloader } from './preloader.js?v=intro2';
+import { initPreloader } from './preloader.js?v=perf2';
 import { initMotionSections } from './motion-sections.js?v=phys2';
 
 function initHeroScrollStage(droplet) {
@@ -264,6 +264,64 @@ function initCopyEmail(contactRipple) {
   });
 }
 
+function createSharedFrameLoader(urls, priorityIdx = 9) {
+  const total = urls.length;
+  const images = new Array(total).fill(null);
+  const ready = new Array(total).fill(false);
+  const listeners = new Set();
+  let loadedCount = 0;
+
+  function notify() {
+    for (const fn of listeners) fn(loadedCount, total);
+  }
+
+  // Load center/default frame first, then fan outward for smooth early interactions
+  const order = [];
+  if (total > 0) {
+    const start = Math.max(0, Math.min(total - 1, priorityIdx));
+    order.push(start);
+    for (let d = 1; d < total; d++) {
+      if (start + d < total) order.push(start + d);
+      if (start - d >= 0) order.push(start - d);
+    }
+  }
+
+  for (const idx of order) {
+    const im = new Image();
+    im.decoding = 'async';
+    if (idx === priorityIdx) im.fetchPriority = 'high';
+    images[idx] = im;
+
+    const markReady = () => {
+      if (ready[idx]) return;
+      ready[idx] = true;
+      loadedCount += 1;
+      notify();
+    };
+
+    im.onload = () => {
+      if (typeof im.decode === 'function') {
+        im.decode().catch(() => {}).finally(markReady);
+      } else {
+        markReady();
+      }
+    };
+    im.onerror = markReady;
+    im.src = urls[idx];
+  }
+
+  return {
+    images,
+    ready,
+    total,
+    getLoadedCount: () => loadedCount,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
+
 function bootstrap() {
   initTheme();
 
@@ -271,26 +329,84 @@ function bootstrap() {
     { length: 21 },
     (_, i) => `assets/turntable-frames/turn_${String(i).padStart(2, '0')}.jpg`
   );
+  const sharedFrames = createSharedFrameLoader(turntableFrames, 9);
+
+  const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let alreadySeen = false;
+  try {
+    alreadySeen = sessionStorage.getItem('fa_intro_seen') === '1';
+  } catch {
+    alreadySeen = false;
+  }
+  const willShowPreloader = !reducedMotion && (!alreadySeen || forceIntro);
 
   const heroCanvas = document.getElementById('heroDropletCanvas');
-  const droplet = createDropletHero({
-    canvas: heroCanvas,
-    // Drop in 16:9 .mp4/.webm loops alongside your portrait here to activate 4.5s 3-tier liquid transitions:
-    // e.g. { type: 'video', src: 'assets/hero-code.webm', poster: 'assets/portrait.png' }
-    mediaSources: [{ type: 'image', src: 'assets/turntable-frames/turn_09.jpg' }],
-    gazeGrid: {
-      rows: 1,
-      cols: 21,
-      centerX: 9 / 20,
-      frames: turntableFrames,
+  let realDroplet = null;
+  let pendingScrollProgress = null;
+  let pendingIsDark = null;
+  let pendingPaused = willShowPreloader;
+  let pendingRipple = false;
+
+  const droplet = {
+    setScrollProgress(p) {
+      pendingScrollProgress = p;
+      realDroplet?.setScrollProgress(p);
     },
-    getIsDark: () => getResolvedTheme() === 'dark',
-  });
+    setIsDark(dark) {
+      pendingIsDark = dark;
+      realDroplet?.setIsDark(dark);
+    },
+    setPaused(paused) {
+      pendingPaused = Boolean(paused);
+      realDroplet?.setPaused?.(pendingPaused);
+    },
+    triggerRipple(...args) {
+      if (realDroplet) realDroplet.triggerRipple(...args);
+      else pendingRipple = true;
+    },
+  };
 
   initPreloader({
     frameUrls: turntableFrames,
-    onReveal: () => droplet.triggerRipple(),
+    sharedFrames,
+    onReveal: () => {
+      droplet.setPaused(false);
+      droplet.triggerRipple();
+    },
   });
+
+  const mountHero = () => {
+    realDroplet = createDropletHero({
+      canvas: heroCanvas,
+      // Drop in 16:9 .mp4/.webm loops alongside your portrait here to activate 4.5s 3-tier liquid transitions:
+      // e.g. { type: 'video', src: 'assets/hero-code.webm', poster: 'assets/portrait.png' }
+      mediaSources: [{ type: 'image', src: 'assets/turntable-frames/turn_09.jpg' }],
+      gazeGrid: {
+        rows: 1,
+        cols: 21,
+        centerX: 9 / 20,
+        frames: turntableFrames,
+        sharedFrames,
+      },
+      startPaused: pendingPaused,
+      getIsDark: () => getResolvedTheme() === 'dark',
+    });
+    if (pendingScrollProgress !== null) realDroplet.setScrollProgress(pendingScrollProgress);
+    if (pendingIsDark !== null) realDroplet.setIsDark(pendingIsDark);
+    realDroplet.setPaused?.(pendingPaused);
+    if (pendingRipple) {
+      pendingRipple = false;
+      realDroplet.triggerRipple();
+    }
+  };
+
+  if (willShowPreloader) {
+    // Let Preloader frame 0 paint first before warming up Hero shaders/caches
+    requestAnimationFrame(() => requestAnimationFrame(mountHero));
+  } else {
+    mountHero();
+  }
 
   const contactRipple = createContactRipple({
     canvas: document.getElementById('contactRippleCanvas'),

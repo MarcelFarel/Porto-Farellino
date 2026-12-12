@@ -844,22 +844,33 @@ html.skip-preloader .site-loader {
 
 .site-loader__caustic {
   position: absolute;
-  width: clamp(320px, 44vw, 620px);
-  height: clamp(320px, 44vw, 620px);
+  width: clamp(460px, 60vw, 820px);
+  height: clamp(460px, 60vw, 820px);
   border-radius: 50%;
-  filter: blur(68px);
   opacity: light-dark(0.32, 0.42);
   will-change: transform;
 }
 
 .site-loader__caustic--a {
-  background: radial-gradient(circle, light-dark(#38bdf8, #7cc4ff) 0%, transparent 66%);
+  background: radial-gradient(
+    circle closest-side,
+    light-dark(rgba(56, 189, 248, 0.72), rgba(124, 196, 255, 0.72)) 0%,
+    light-dark(rgba(56, 189, 248, 0.30), rgba(124, 196, 255, 0.30)) 34%,
+    light-dark(rgba(56, 189, 248, 0.08), rgba(124, 196, 255, 0.08)) 58%,
+    transparent 82%
+  );
   transform: translate(-18%, -14%);
   animation: loaderCausticA 6.5s ease-in-out infinite alternate;
 }
 
 .site-loader__caustic--b {
-  background: radial-gradient(circle, light-dark(#1b5fd6, #4f46e5) 0%, transparent 68%);
+  background: radial-gradient(
+    circle closest-side,
+    light-dark(rgba(27, 95, 214, 0.72), rgba(79, 70, 229, 0.72)) 0%,
+    light-dark(rgba(27, 95, 214, 0.30), rgba(79, 70, 229, 0.30)) 34%,
+    light-dark(rgba(27, 95, 214, 0.08), rgba(79, 70, 229, 0.08)) 58%,
+    transparent 82%
+  );
   transform: translate(20%, 16%);
   animation: loaderCausticB 7.2s ease-in-out infinite alternate;
 }
@@ -908,10 +919,12 @@ html.skip-preloader .site-loader {
 
 .site-loader__glass-canvas {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 2;
-  width: 280px;
-  height: 280px;
+  width: 420px;
+  height: 420px;
   display: block;
   pointer-events: none;
 }
